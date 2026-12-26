@@ -22,6 +22,12 @@ public sealed class AppConfig
     public bool GamePriority { get; set; } = true;
     public bool GamePriorityHigh { get; set; }
 
+    /// <summary>Tiene schermo e PC attivi durante il gioco (solo con le modifiche vere).</summary>
+    public bool KeepAwake { get; set; } = true;
+
+    /// <summary>Titoli dei tutorial spuntati come fatti su questo PC.</summary>
+    public List<string> DoneTutorials { get; set; } = [];
+
     /// <summary>Percorso dell'eseguibile → categoria scelta dall'utente.</summary>
     public Dictionary<string, Category> CategoryChoices { get; set; } = [];
 
@@ -46,7 +52,7 @@ public sealed class AppConfig
         AppConfig? config;
         try { config = JsonSerializer.Deserialize<AppConfig>(json, Options); }
         catch (JsonException e) { throw new InvalidDataException("Configurazione illeggibile.", e); }
-        if (config is null || config.Version != CurrentVersion || config.ManualGames is null || config.Executables is null || config.CategoryChoices is null)
+        if (config is null || config.Version != CurrentVersion || config.ManualGames is null || config.Executables is null || config.CategoryChoices is null || config.DoneTutorials is null)
             throw new InvalidDataException("Configurazione di una versione non supportata.");
         return config;
     }
