@@ -1,0 +1,68 @@
+# Modifiche vere su processi finti e sul piano energetico: solo sulla macchina usa e getta di GitHub.
+$ErrorActionPreference = 'Stop'
+if (-not $env:CI) { throw "Questo script gira solo nelle prove automatiche." }
+$exe = Join-Path $PWD 'out/SimBoost.exe'
+$data = Join-Path $env:APPDATA 'SimBoost'
+$root = Join-Path $env:RUNNER_TEMP 'simboost-prova'
+$balanced = '381b4222-f694-41f0-9685-ff5b260df2e4'
+$high = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'
+$runOnce = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'
+
+function Assert($condition, $message) { if (-not $condition) { Get-Content "$data\registro.log" -Tail 30; throw $message } else { "OK: $message" } }
+function Wait-For($condition, $seconds) { for ($i = 0; $i -lt $seconds * 2; $i++) { if (& $condition) { return $true }; Start-Sleep -Milliseconds 500 }; return $false }
+function Priority($p) { $p.Refresh(); "$($p.PriorityClass)" }
+function Plan { if ((powercfg /getactivescheme) -match '[0-9a-f]{8}-[0-9a-f-]{27}') { $Matches[0] } }
+
+# Copie di powershell.exe fanno da gioco e da programma in background.
+New-Item -ItemType Directory -Force "$root\Sim", "$root\bg", $data | Out-Null
+$shell = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
+Copy-Item $shell "$root\Sim\sim.exe"
+Copy-Item $shell "$root\bg\bg.exe"
+@{ version = 1; realMode = $true; manualGames = @(@{ name = 'Sim'; installDir = "$root\Sim"; source = 'A mano' })
+   executables = @{ "$root\Sim".ToLowerInvariant() = "$root\Sim\sim.exe" }
+   categoryChoices = @{ "$root\bg\bg.exe" = 'Slow' } } | ConvertTo-Json -Depth 5 | Set-Content "$data\config.json"
+powercfg /setactive $balanced
+
+# Il programma in background avvia un figlio quando trova il file segnale.
+$child = "while (-not (Test-Path '$root\go')) { Start-Sleep -Milliseconds 300 }; " +
+         "(Start-Process '$root\bg\bg.exe' -ArgumentList '-NoProfile','-Command','Start-Sleep 600' -PassThru -WindowStyle Hidden).Id | Set-Content '$root\child.txt'; Start-Sleep 600"
+$bg = Start-Process "$root\bg\bg.exe" -ArgumentList '-NoProfile', '-Command', $child -PassThru -WindowStyle Hidden
+$app = Start-Process $exe -PassThru
+
+# Consumo a riposo, senza gioco.
+Start-Sleep 30
+$app.Refresh(); $before = $app.TotalProcessorTime
+Start-Sleep 60
+$app.Refresh()
+"MISURA a riposo: CPU {0:N2}% di un core, RAM {1:N0} MB (working set), {2:N0} MB privati" -f (($app.TotalProcessorTime - $before).TotalSeconds / 60 * 100), ($app.WorkingSet64 / 1MB), ($app.PrivateMemorySize64 / 1MB)
+Assert ((Priority $bg) -eq 'Normal' -and (Plan) -eq $balanced) "senza gioco non cambia nulla"
+
+$game = Start-Process "$root\Sim\sim.exe" -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 600' -PassThru -WindowStyle Hidden
+Assert (Wait-For { (Priority $bg) -eq 'BelowNormal' } 30) "programma in background rallentato"
+Assert (Wait-For { (Priority $game) -eq 'AboveNormal' } 15) "gioco in Above Normal"
+Assert (Wait-For { (Plan) -eq $high } 15) "piano Prestazioni elevate"
+New-Item "$root\go" -ItemType File | Out-Null
+Assert (Wait-For { Test-Path "$root\child.txt" } 15) "figlio avviato"
+Start-Sleep 8
+$kid = Get-Process -Id (Get-Content "$root\child.txt")
+Assert ((Priority $kid) -eq 'BelowNormal') "il figlio eredita la priorità ridotta"
+$journal = Get-Content "$data\journal.json" -Raw
+"MISURA voci EcoQoS nel journal: $(([regex]::Matches($journal, '"ecoqos"')).Count)"
+
+Stop-Process -Id $game.Id -Force
+Assert (Wait-For { (Priority $bg) -eq 'Normal' -and (Plan) -eq $balanced } 60) "ripristino alla chiusura del gioco"
+Assert ((Priority $kid) -eq 'Normal') "ripristinato anche il figlio"
+
+# App uccisa a metà sessione, poi il comando registrato per il prossimo accesso.
+$game = Start-Process "$root\Sim\sim.exe" -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 600' -PassThru -WindowStyle Hidden
+Assert (Wait-For { (Priority $bg) -eq 'BelowNormal' -and (Plan) -eq $high } 30) "seconda sessione"
+Stop-Process -Id $app.Id -Force
+$command = (Get-ItemProperty $runOnce).SimBoostRestore
+Assert ($command -like '*--restore') "voce di avvio presente dopo l'uccisione dell'app"
+Start-Process cmd -ArgumentList '/c', $command -Wait
+Assert ((Priority $bg) -eq 'Normal' -and (Plan) -eq $balanced) "ripristino dopo l'uccisione dell'app"
+Assert (-not (Get-ItemProperty $runOnce -ErrorAction SilentlyContinue).SimBoostRestore) "voce di avvio rimossa"
+
+Get-Content "$data\registro.log" -Tail 15
+$game, $bg, $kid | Stop-Process -Force -ErrorAction SilentlyContinue
+Remove-Item "$data\config.json"

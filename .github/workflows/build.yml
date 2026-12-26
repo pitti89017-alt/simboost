@@ -25,6 +25,9 @@ jobs:
       - name: Prova del ripristino
         shell: pwsh
         run: ./tests/windows-restore.ps1
+      - name: Prova delle modifiche vere (macchina usa e getta)
+        shell: pwsh
+        run: ./tests/windows-live.ps1
       - name: Immagini della finestra
         shell: pwsh
         run: |
@@ -40,9 +43,9 @@ jobs:
         with:
           name: immagini
           path: shots/
-      - name: Le quattro schede si aprono
+      - name: Tutte le schede si aprono
         shell: pwsh
-        run: if ((Get-ChildItem shots/*.png).Count -ne 4) { throw "Una scheda della finestra non si apre" }
+        run: if ((Get-ChildItem shots/*.png).Count -ne 5) { throw "Una scheda della finestra non si apre" }
       - uses: actions/upload-artifact@v7
         with:
           name: SimBoost-win-x64

@@ -22,7 +22,8 @@ public static class Scanner
         var processes = ProcessProbe.Snapshot(windows);
         var usage = UsageCalculator.Compute(before, processes, clock.Elapsed, Environment.ProcessorCount);
 
-        var classes = new Classifier(ProcessRules.Default, windows, games.Select(g => g.InstallDir).ToList())
+        var classes = new Classifier(ProcessRules.Default, windows, games.Select(g => g.InstallDir).ToList(),
+                new Dictionary<string, Category>(config.CategoryChoices, StringComparer.OrdinalIgnoreCase))
             .Classify(processes);
         var rows = processes.Select(p => new ProcessRow(p, classes[p.Pid], usage.GetValueOrDefault(p.Pid)))
             .OrderByDescending(r => r.Usage?.CpuPercent ?? 0).ToList();

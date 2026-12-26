@@ -13,7 +13,7 @@ namespace SimBoost.App;
 public partial class MainWindow : Window
 {
     private sealed record GameRow(string Name, string Source, string InstallDir, string? Executable, GameInstall Game);
-    private sealed record ProcessView(string Name, string Category, double Cpu, long Ram, long Disk, string? Publisher, string Reason);
+    private sealed record ProcessView(string? Path, string Name, string Category, double Cpu, long Ram, long Disk, string? Publisher, string Reason);
     private sealed record RunningView(GameCandidate Candidate)
     {
         public override string ToString() => $"{Candidate.Game.Name}: {Candidate.Process.Path}";
@@ -29,6 +29,8 @@ public partial class MainWindow : Window
     private static extern bool RegisterHotKey(nint window, int id, uint modifiers, uint key);
 
     private readonly RestoreService _restore = new();
+    private readonly LiveService _live = new();
+    private bool _closed;
     private ScanResult? _scan;
 
     public MainWindow()
@@ -39,9 +41,11 @@ public partial class MainWindow : Window
         {
             // Voci rimaste nel journal: l'app è stata chiusa male.
             RestoreAll("Ripristino dopo una chiusura imprevista.");
+            ShowOptions();
             await RefreshAsync();
+            await WatchAsync();
         };
-        Closing += (_, _) => RestoreAll("Ripristino alla chiusura.");
+        Closing += (_, _) => Stop("Ripristino alla chiusura.");
     }
 
     // Ctrl+Alt+R funziona anche con un gioco in primo piano; è RegisterHotKey, non un hook.
@@ -63,15 +67,92 @@ public partial class MainWindow : Window
             AddLog(["Ctrl+Alt+R è già usata da un altro programma."]);
     }
 
-    public void RestoreAll(string reason)
+    /// <summary>Ripristina le prove finte e le modifiche vere.</summary>
+    public void RestoreAll(string reason) => Restore(reason, _live.RestoreNow);
+
+    /// <summary>Chiusura o spegnimento: dopo non si applica più nulla.</summary>
+    public void Stop(string reason)
+    {
+        _closed = true;
+        Restore(reason, _live.Stop);
+    }
+
+    private void Restore(string reason, Func<IReadOnlyList<string>> live)
     {
         try
         {
-            if (_restore.Changes.Pending.Count > 0) AddLog([reason, .. _restore.RestoreAll()]);
-            else if (_restore.Changes.Warning is { } warning) AddLog([warning]);
+            List<string> lines = [.. live()];
+            if (_restore.Changes.Pending.Count > 0) lines.AddRange(_restore.RestoreAll());
+            if (_live.Changes.Warning is { } a) lines.Add(a);
+            if (_restore.Changes.Warning is { } b) lines.Add(b);
+            if (lines.Count > 0) AddLog([reason, .. lines]);
         }
         catch (Exception error) { AddLog([$"{reason} Non riuscito: {error.Message}"]); }
         ShowValues();
+    }
+
+    // Controllo leggero ogni 3 secondi: non servono privilegi di amministratore.
+    private async Task WatchAsync()
+    {
+        while (!_closed)
+        {
+            try
+            {
+                var games = _scan?.Games ?? [];
+                var config = AppConfig.FromJson(_config.ToJson());
+                AddLog(await Task.Run(() => _live.Tick(games, config)));
+                SessionText.Text = _live.Session.Active ? "Gioco in corso" : "In attesa di un gioco";
+            }
+            catch (Exception error) { SessionText.Text = "Controllo non riuscito: " + error.Message; }
+            await Task.Delay(3000);
+        }
+    }
+
+    private void ShowOptions()
+    {
+        RealModeBox.IsChecked = _config.RealMode;
+        SlowBox.IsChecked = _config.SlowBackground;
+        PlanBox.IsChecked = _config.PowerPlan;
+        UsbBox.IsChecked = _config.UsbSuspend;
+        GameBox.IsChecked = _config.GamePriority;
+        HighBox.IsChecked = _config.GamePriorityHigh;
+        ModeText.Text = _config.RealMode ? "Modifiche vere attive." : "Simulazione: non modifica nulla.";
+    }
+
+    private void Option_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender == RealModeBox && RealModeBox.IsChecked == true && MessageBox.Show(this,
+                "Durante il gioco SimBoost cambierà davvero priorità dei programmi e impostazioni di alimentazione, "
+                + "e le rimetterà com'erano alla chiusura. Hai già provato il ripristino con la sessione di prova?",
+                "SimBoost", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            RealModeBox.IsChecked = false;
+
+        _config.RealMode = RealModeBox.IsChecked == true;
+        _config.SlowBackground = SlowBox.IsChecked == true;
+        _config.PowerPlan = PlanBox.IsChecked == true;
+        _config.UsbSuspend = UsbBox.IsChecked == true;
+        _config.GamePriority = GameBox.IsChecked == true;
+        _config.GamePriorityHigh = HighBox.IsChecked == true;
+        ApplyChange();
+        ShowOptions();
+    }
+
+    private void ApplyChange()
+    {
+        Try(() => ConfigStore.Save(_config, ConfigStore.DefaultPath));
+        try { AddLog(_live.Reset()); }
+        catch (Exception error) { AddLog([$"Ripristino non riuscito: {error.Message}"]); }
+    }
+
+    private async void Category_Click(object sender, RoutedEventArgs e)
+    {
+        if (ProcessGrid.SelectedItem is not ProcessView { Path: { } path }) return;
+        foreach (var old in _config.CategoryChoices.Keys.Where(k => WinPath.Same(k, path)).ToList())
+            _config.CategoryChoices.Remove(old);
+        if (Enum.TryParse<Category>((string)((System.Windows.Controls.MenuItem)sender).Tag, out var choice))
+            _config.CategoryChoices[path] = choice;
+        ApplyChange();
+        await RefreshAsync();
     }
 
     private void AddLog(IEnumerable<string> lines)
@@ -127,7 +208,7 @@ public partial class MainWindow : Window
                 .Select(g => new GameRow(g.Name, g.Source, g.InstallDir, Path.GetFileName(_config.ExecutableFor(g)), g)).ToList();
             RunningList.ItemsSource = _scan.Running.Select(c => new RunningView(c)).ToList();
             ProcessGrid.ItemsSource = _scan.Processes.Select(r => new ProcessView(
-                r.Process.Name, Report.Label(r.Classification.Category), r.Usage?.CpuPercent ?? 0,
+                r.Process.Path, r.Process.Name, Report.Label(r.Classification.Category), r.Usage?.CpuPercent ?? 0,
                 r.Process.MemoryBytes >> 20, (r.Usage?.DiskBytesPerSecond ?? 0) >> 10,
                 r.Process.Publisher, r.Classification.Reason)).ToList();
             ExportButton.IsEnabled = true;

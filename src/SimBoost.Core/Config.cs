@@ -5,10 +5,25 @@ namespace SimBoost.Core;
 public sealed class AppConfig
 {
     public const int CurrentVersion = 1;
-    private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web) { WriteIndented = true };
+    private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
+    {
+        WriteIndented = true,
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
+    };
 
     public int Version { get; set; } = CurrentVersion;
     public List<GameInstall> ManualGames { get; set; } = [];
+
+    /// <summary>Spenta: SimBoost elenca cosa farebbe senza farlo.</summary>
+    public bool RealMode { get; set; }
+    public bool SlowBackground { get; set; } = true;
+    public bool PowerPlan { get; set; } = true;
+    public bool UsbSuspend { get; set; }
+    public bool GamePriority { get; set; } = true;
+    public bool GamePriorityHigh { get; set; }
+
+    /// <summary>Percorso dell'eseguibile → categoria scelta dall'utente.</summary>
+    public Dictionary<string, Category> CategoryChoices { get; set; } = [];
 
     /// <summary>Cartella del gioco → eseguibile confermato dall'utente.</summary>
     public Dictionary<string, string> Executables { get; set; } = [];
@@ -31,7 +46,7 @@ public sealed class AppConfig
         AppConfig? config;
         try { config = JsonSerializer.Deserialize<AppConfig>(json, Options); }
         catch (JsonException e) { throw new InvalidDataException("Configurazione illeggibile.", e); }
-        if (config is null || config.Version != CurrentVersion || config.ManualGames is null || config.Executables is null)
+        if (config is null || config.Version != CurrentVersion || config.ManualGames is null || config.Executables is null || config.CategoryChoices is null)
             throw new InvalidDataException("Configurazione di una versione non supportata.");
         return config;
     }

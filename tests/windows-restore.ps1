@@ -10,7 +10,7 @@ function Invoke-SimBoost($argument) {
     if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "$argument non ha finito in tempo" }
     if ($p.ExitCode -ne 0) { throw "$argument uscito con $($p.ExitCode)" }
 }
-function Get-Trigger { (Get-ItemProperty $runOnce -ErrorAction SilentlyContinue).SimBoostRestore }
+function Get-Trigger { (Get-ItemProperty $runOnce -ErrorAction SilentlyContinue).SimBoostRestoreDemo }
 function Get-Plan { (Get-Content "$folder\stato.json" -Raw | ConvertFrom-Json).piano }
 function Assert($condition, $message) { if (-not $condition) { throw $message } else { "OK: $message" } }
 
@@ -19,7 +19,7 @@ Invoke-SimBoost '--demo-start'
 $command = Get-Trigger
 Assert ($command -like '*--restore') "voce di avvio registrata"
 Assert ((Get-Plan) -eq 'Prestazioni elevate') "valori modificati"
-Remove-ItemProperty $runOnce -Name SimBoostRestore   # come fa Windows prima di eseguirla
+Remove-ItemProperty $runOnce -Name SimBoostRestoreDemo   # come fa Windows prima di eseguirla
 Start-Process cmd -ArgumentList '/c', $command -Wait
 Assert ((Get-Plan) -eq 'Bilanciato') "ripristinato dal comando registrato"
 Assert (-not (Get-Trigger)) "voce di avvio rimossa"

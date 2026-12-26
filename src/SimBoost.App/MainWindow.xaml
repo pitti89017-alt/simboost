@@ -7,10 +7,23 @@
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
             <Button x:Name="RefreshButton" Content="Aggiorna" Click="Refresh_Click"/>
             <Button x:Name="ExportButton" Content="Esporta report" Click="Export_Click" IsEnabled="False"/>
-            <TextBlock Text="Questa versione non modifica le impostazioni del PC." VerticalAlignment="Center" Margin="8,0"/>
+            <TextBlock x:Name="ModeText" VerticalAlignment="Center" Margin="8,0"/>
         </StackPanel>
         <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="0,8,0,0" TextWrapping="Wrap"/>
         <TabControl x:Name="Tabs" Background="{StaticResource Panel}">
+            <TabItem Header="Sessione">
+                <StackPanel Margin="12">
+                    <TextBlock x:Name="SessionText" FontSize="20" Foreground="{StaticResource Text}" Margin="0,0,0,12"/>
+                    <CheckBox x:Name="RealModeBox" Content="Modifica davvero il PC (spenta = simulazione)" FontSize="15" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,0,0,12"/>
+                    <CheckBox x:Name="SlowBox" Content="Rallenta i programmi in background della categoria Rallenta" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,4"/>
+                    <CheckBox x:Name="PlanBox" Content="Piano energetico Prestazioni elevate (mai a batteria)" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,4"/>
+                    <CheckBox x:Name="UsbBox" Content="Disattiva la sospensione selettiva USB (volante e pedali)" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,4"/>
+                    <CheckBox x:Name="GameBox" Content="Priorità Above Normal al gioco (solo con eseguibile confermato)" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,4"/>
+                    <CheckBox x:Name="HighBox" Content="Usa High invece di Above Normal" Click="Option_Click" Foreground="{StaticResource Text}" Margin="20,4,0,4"/>
+                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Text}" Margin="0,12,0,0"
+                               Text="I guadagni di solito sono piccoli e non ancora misurati. Accendi una funzione alla volta. Il registro è nella scheda Ripristino e registro."/>
+                </StackPanel>
+            </TabItem>
             <TabItem Header="Hardware">
                 <TextBox x:Name="HardwareText" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
                          Background="{StaticResource Panel}" Foreground="{StaticResource Text}" BorderThickness="0" Padding="8"/>
@@ -42,6 +55,13 @@
                             <Setter Property="ToolTip" Value="{Binding Reason}"/>
                         </Style>
                     </DataGrid.RowStyle>
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Rallenta durante il gioco" Click="Category_Click" Tag="Slow"/>
+                            <MenuItem Header="Lascia stare" Click="Category_Click" Tag="LeaveAlone"/>
+                            <MenuItem Header="Scelta automatica" Click="Category_Click" Tag=""/>
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Nome" Binding="{Binding Name}" Width="180"/>
                         <DataGridTextColumn Header="Categoria" Binding="{Binding Category}" Width="100"/>
@@ -53,7 +73,7 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>
-            <TabItem Header="Ripristino">
+            <TabItem Header="Ripristino e registro">
                 <DockPanel Margin="8">
                     <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource Text}" Margin="0,0,0,8"
                                Text="Prova del ripristino: le modifiche sono finte e non toccano il PC. L'unica cosa vera è una voce di avvio nel tuo utente, che resta finché c'è qualcosa da ripristinare. Ripristina tutto: Ctrl+Alt+R."/>

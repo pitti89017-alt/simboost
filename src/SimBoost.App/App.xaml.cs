@@ -43,7 +43,9 @@ public partial class App : Application
         {
             var service = new RestoreService();
             service.RestoreAll();
-            Shutdown(service.Changes.Pending.Count == 0 ? 0 : 1);
+            var live = new LiveService();
+            live.RestoreNow();
+            Shutdown(service.Changes.Pending.Count + live.Changes.Pending.Count == 0 ? 0 : 1);
             return;
         }
 
@@ -68,7 +70,7 @@ public partial class App : Application
     // Spegnimento o disconnessione di Windows.
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
     {
-        (MainWindow as global::SimBoost.App.MainWindow)?.RestoreAll("Ripristino allo spegnimento.");
+        (MainWindow as global::SimBoost.App.MainWindow)?.Stop("Ripristino allo spegnimento.");
         base.OnSessionEnding(e);
     }
 }

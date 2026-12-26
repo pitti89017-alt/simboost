@@ -20,7 +20,7 @@ public interface IRestoreTrigger
     void Remove();
 }
 
-public enum ApplyResult { Applied, AlreadySet, TargetGone, ChangedByOthers, Failed }
+public enum ApplyResult { Applied, AlreadySet, Skipped, TargetGone, ChangedByOthers, Failed }
 
 public enum RestoreResult { Restored, Unchanged, TargetGone, ChangedByOthers, Failed }
 
@@ -40,7 +40,8 @@ public sealed class ChangeManager(
 
     public string? Warning => store.Warning;
 
-    public ApplyResult Apply(SettingTarget target, string value)
+    /// <param name="onlyFrom">Se dato, la prima modifica avviene solo partendo da questo valore.</param>
+    public ApplyResult Apply(SettingTarget target, string value, string? onlyFrom = null)
     {
         lock (_lock)
         {
@@ -57,6 +58,7 @@ public sealed class ChangeManager(
                 if (entry is not null && current != entry.Applied && current != entry.Previous)
                     return ApplyResult.ChangedByOthers;
                 if (current == value) return ApplyResult.AlreadySet;
+                if (entry is null && onlyFrom is not null && current != onlyFrom) return ApplyResult.Skipped;
 
                 if (entry is null) entries.Add(new(target, current, value, current));
                 else entries[index] = entry with { Applied = value, Previous = current };
@@ -86,7 +88,28 @@ public sealed class ChangeManager(
         catch (Exception e) when (e is not OutOfMemoryException) { }
     }
 
-    public IReadOnlyList<RestoreItem> RestoreAll()
+    /// <summary>Registra un valore che il sistema ha copiato da una nostra modifica (priorità ereditata).</summary>
+    public bool Adopt(SettingTarget target, string original, string applied)
+    {
+        lock (_lock)
+        {
+            var entries = store.Load();
+            if (entries.Any(e => e.Target == target)) return false;
+            try
+            {
+                if (!Alive(target) || adapters[target.Kind].Read(target) != applied) return false;
+                entries.Add(new(target, original, applied, applied));
+                trigger.Register();
+                store.Save(entries);
+                return true;
+            }
+            catch (Exception e) when (e is not OutOfMemoryException) { return false; }
+        }
+    }
+
+    public IReadOnlyList<RestoreItem> RestoreAll() => Restore(_ => true);
+
+    public IReadOnlyList<RestoreItem> Restore(Func<JournalEntry, bool> which)
     {
         lock (_lock)
         {
@@ -94,7 +117,7 @@ public sealed class ChangeManager(
             var results = new List<RestoreItem>();
             // RunOnce si consuma prima di eseguire: se ci interrompono, al prossimo accesso si riprova.
             if (entries.Count > 0) TryRegister();
-            foreach (var entry in entries.AsEnumerable().Reverse().ToList())
+            foreach (var entry in entries.Where(which).Reverse().ToList())
             {
                 var item = Restore(entry);
                 results.Add(item);

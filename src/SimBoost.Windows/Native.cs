@@ -70,4 +70,46 @@ internal static class Native
 
     [DllImport("wintrust.dll")]
     public static extern int WinVerifyTrust(nint window, ref Guid action, ref TrustData data);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern nint OpenProcess(int access, bool inherit, int pid);
+
+    [DllImport("kernel32.dll")]
+    public static extern bool CloseHandle(nint handle);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern int GetPriorityClass(nint process);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern bool SetPriorityClass(nint process, int priority);
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct PowerThrottling
+    {
+        public uint Version, ControlMask, StateMask;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern bool GetProcessInformation(nint process, int informationClass, ref PowerThrottling info, int size);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern bool SetProcessInformation(nint process, int informationClass, ref PowerThrottling info, int size);
+
+    [DllImport("kernel32.dll")]
+    public static extern nint LocalFree(nint memory);
+
+    [DllImport("powrprof.dll")]
+    public static extern int PowerGetActiveScheme(nint rootKey, out nint scheme);
+
+    [DllImport("powrprof.dll")]
+    public static extern int PowerSetActiveScheme(nint rootKey, ref Guid scheme);
+
+    [DllImport("powrprof.dll")]
+    public static extern int PowerReadFriendlyName(nint rootKey, ref Guid scheme, nint subgroup, nint setting, byte[]? buffer, ref int size);
+
+    [DllImport("powrprof.dll")]
+    public static extern int PowerReadACValueIndex(nint rootKey, ref Guid scheme, ref Guid subgroup, ref Guid setting, out int value);
+
+    [DllImport("powrprof.dll")]
+    public static extern int PowerWriteACValueIndex(nint rootKey, ref Guid scheme, ref Guid subgroup, ref Guid setting, int value);
 }

@@ -6,21 +6,20 @@ namespace SimBoost.Windows;
 
 /// <summary>Voce RunOnce dell'utente: non richiede amministratore ed è separata dall'avvio automatico.</summary>
 [SupportedOSPlatform("windows")]
-public sealed class RunOnceTrigger : IRestoreTrigger
+public sealed class RunOnceTrigger(string value) : IRestoreTrigger
 {
     private const string Key = @"Software\Microsoft\Windows\CurrentVersion\RunOnce";
-    private const string Value = "SimBoostRestore";
 
     public void Register()
     {
         using var key = Registry.CurrentUser.CreateSubKey(Key);
-        key.SetValue(Value, RestoreCommand.Build(Environment.ProcessPath!));
+        key.SetValue(value, RestoreCommand.Build(Environment.ProcessPath!));
     }
 
     public void Remove()
     {
         using var key = Registry.CurrentUser.OpenSubKey(Key, writable: true);
-        key?.DeleteValue(Value, throwOnMissingValue: false);
+        key?.DeleteValue(value, throwOnMissingValue: false);
     }
 }
 
@@ -34,7 +33,7 @@ public sealed class WindowsProcessTable : IProcessTable
             : null).FirstOrDefault();
 }
 
-/// <summary>In questa fase l'unico sistema modificabile è quello simulato.</summary>
+/// <summary>Sessione di prova con impostazioni finte.</summary>
 [SupportedOSPlatform("windows")]
 public sealed class RestoreService
 {
@@ -45,7 +44,7 @@ public sealed class RestoreService
         (new(SimulatedSystem.Kind, "browser"), "Priorità di un browser", "Normale", "Sotto il normale"),
     ];
 
-    private static string Folder => Path.Combine(
+    internal static string Folder => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SimBoost");
 
     private readonly SimulatedSystem _system = new(
@@ -54,7 +53,7 @@ public sealed class RestoreService
     public RestoreService() => Changes = new(
         new JournalStore(Path.Combine(Folder, "simulazione", "journal.json")),
         new Dictionary<string, ISettingAdapter> { [SimulatedSystem.Kind] = _system },
-        new WindowsProcessTable(), new RunOnceTrigger());
+        new WindowsProcessTable(), new RunOnceTrigger("SimBoostRestoreDemo"));
 
     public ChangeManager Changes { get; }
 
@@ -78,6 +77,7 @@ public sealed class RestoreService
         ApplyResult.Applied => "modificato",
         ApplyResult.AlreadySet => "era già così",
         ApplyResult.TargetGone => "non c'è più",
+        ApplyResult.Skipped => "lasciato com'è",
         ApplyResult.ChangedByOthers => "cambiato da altri, non lo tocco",
         _ => "modifica non riuscita",
     };
@@ -92,7 +92,7 @@ public sealed class RestoreService
     };
 
     // Registro delle azioni. Se non si può scrivere, il ripristino resta valido.
-    private static IReadOnlyList<string> Log(IReadOnlyList<string> lines)
+    internal static IReadOnlyList<string> Log(IReadOnlyList<string> lines)
     {
         try
         {
