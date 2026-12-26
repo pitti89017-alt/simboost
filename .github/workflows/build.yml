@@ -8,13 +8,15 @@ jobs:
   windows:
     runs-on: windows-latest
     timeout-minutes: 30
+    env:
+      APP_VERSION: 1.2.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       - run: dotnet test tests/SimBoost.Core.Tests
-      - run: dotnet publish src/SimBoost.App -c Release -r win-x64 --self-contained -warnaserror -o out
+      - run: dotnet publish src/SimBoost.App -c Release -r win-x64 --self-contained -warnaserror -p:Version=${{ env.APP_VERSION }} -o out
       - name: PresentMon di Intel, con licenza
         shell: pwsh
         run: |
@@ -78,7 +80,7 @@ jobs:
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; if ($LASTEXITCODE -ne 0) { throw "Inno Setup non installato" } }
-          & $iscc installer\SimBoost.iss
+          & $iscc "/DAppVersion=$env:APP_VERSION" installer\SimBoost.iss
           if ($LASTEXITCODE -ne 0) { throw "Installer non creato" }
       - name: Installa, usa e disinstalla
         shell: pwsh
@@ -87,3 +89,36 @@ jobs:
         with:
           name: SimBoost-Setup
           path: setup/SimBoost-Setup.exe
+
+  # Solo da main, a prove verdi: è la versione che le app installate scaricano.
+  release:
+    needs: windows
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      APP_VERSION: 1.2.${{ github.run_number }}
+    steps:
+      - name: Scarica ciò che è stato provato
+        shell: pwsh
+        run: |
+          gh run download $env:GITHUB_RUN_ID -R $env:GITHUB_REPOSITORY -n SimBoost-Setup -D setup
+          gh run download $env:GITHUB_RUN_ID -R $env:GITHUB_REPOSITORY -n SimBoost-win-x64 -D out
+      - name: Pubblica la versione
+        shell: pwsh
+        run: |
+          gh release create "v$env:APP_VERSION" setup/SimBoost-Setup.exe -R $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA `
+            --title "SimBoost $env:APP_VERSION" --notes "Versione creata in automatico dal ramo main. Installa SimBoost-Setup.exe." --latest
+          if ($LASTEXITCODE -ne 0) { throw "Versione non pubblicata" }
+      - name: L'app la trova, la scarica e ne controlla l'impronta
+        shell: pwsh
+        run: |
+          Start-Sleep 30
+          $p = Start-Process out/SimBoost.exe -ArgumentList '--check-update', "$pwd/esito.txt" -PassThru
+          if (-not $p.WaitForExit(300000)) { $p.Kill(); throw "Controllo non finito" }
+          Get-Content esito.txt
+          if ($p.ExitCode -ne 0 -or -not (Get-Content esito.txt).StartsWith("$env:APP_VERSION ")) { throw "La versione pubblicata non si scarica" }

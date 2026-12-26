@@ -33,6 +33,8 @@ public partial class MainWindow
         ShowOptions();
         LoadTutorials();
         LoadComparison();
+        ShowUpdateChoice();
+        _ = UpdateLoopAsync();
         await RefreshAsync();
         await WatchAsync();
     }
@@ -134,6 +136,7 @@ public partial class MainWindow
             _config = imported;
             ApplyChange();
             ShowOptions();
+            ShowUpdateChoice();
             await RefreshAsync();
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)

@@ -1,8 +1,12 @@
 ; Installer di SimBoost: solo per l'utente corrente, senza amministratore.
+#ifndef AppVersion
+  #define AppVersion "1.2.0"
+#endif
+
 [Setup]
 AppId={{6C0B6E2B-5E0C-4A55-9F0E-7D0D4E3A8B41}
 AppName=SimBoost
-AppVersion=1.0.0
+AppVersion={#AppVersion}
 AppPublisher=SimBoost
 DefaultDirName={localappdata}\Programs\SimBoost
 DisableProgramGroupPage=yes
@@ -33,8 +37,16 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\SimBoost.exe"; Description: "Apri SimBoost"; Flags: postinstall nowait skipifsilent
+; Aggiornamento avviato dall'app: la riapre come stava.
+Filename: "{app}\SimBoost.exe"; Parameters: "--tray"; Flags: nowait; Check: Reopen('tray')
+Filename: "{app}\SimBoost.exe"; Flags: nowait; Check: Reopen('finestra')
 
 [Code]
+function Reopen(const How: String): Boolean;
+begin
+  Result := ExpandConstant('{param:RIAPRI}') = How;
+end;
+
 function RunApp(const Argument: String): Boolean;
 var
   Code: Integer;

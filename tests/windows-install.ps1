@@ -28,6 +28,12 @@ function Measure-Idle($label) {
 
 (Get-Process -Id $PID).PriorityClass = 'Normal'
 Assert ((Setup) -eq 0 -and (Test-Path $exe)) "installato"
+# Immagine della copia installata: solo lì compare la domanda sugli aggiornamenti.
+Remove-Item "$data\config.json" -ErrorAction SilentlyContinue
+$p = Start-Process $exe -ArgumentList '--screenshot', "$root\foto" -PassThru
+if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "Immagine non pronta" }
+$b = [Convert]::ToBase64String([IO.File]::ReadAllBytes("$root\foto\scheda-01.png"))
+for ($i = 0; $i -lt $b.Length; $i += 4000) { "IMG installata.png $($b.Substring($i, [Math]::Min(4000, $b.Length - $i)))" }
 foreach ($file in 'PresentMon.exe', 'PresentMon-LICENSE.txt', 'Tutorial SimBoost.md', 'PROVE-MANUALI.md') { Assert (Test-Path "$app\$file") "c'è $file" }
 
 # Avvio come all'accesso: solo icona.
@@ -51,6 +57,16 @@ foreach ($i in 1..10) {
   $left = (Running).Count
   Assert ($p.ExitCode -eq 0 -and $left -eq 0) "chiusura $i di 10 (codice $($p.ExitCode), processi rimasti $left)"
 }
+
+# Aggiornamento come lo avvia l'app: chiude quella aperta e la riapre nell'icona.
+$old = Start-Process $exe -ArgumentList '--tray' -PassThru
+Start-Sleep 5
+$p = Start-Process setup\SimBoost-Setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/RIAPRI=tray' -PassThru
+if (-not $p.WaitForExit(180000)) { throw "L'aggiornamento non finisce" }
+Assert ($p.ExitCode -eq 0 -and (Wait-For { $now = Running; $now.Count -eq 1 -and $now[0].Id -ne $old.Id } 30)) "aggiornamento con riapertura"
+$now = (Running)[0]; Start-Sleep 5; $now.Refresh()
+Assert ($now.MainWindowHandle -eq 0) "riaperta solo nell'icona"
+Assert ((Start-Process $exe -ArgumentList '--quit' -PassThru -Wait).ExitCode -eq 0) "chiusa di nuovo"
 
 # Disinstallazione a sessione aperta, con l'avvio automatico acceso.
 New-Item -ItemType Directory -Force "$root\Sim", "$root\bg", $data | Out-Null

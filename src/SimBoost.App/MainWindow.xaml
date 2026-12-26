@@ -141,6 +141,8 @@
                                 <CheckBox x:Name="HighBox" Content="Usa High invece di Above Normal" Click="Option_Click" Margin="0,4"/>
                                 <CheckBox x:Name="AwakeBox" Content="Tieni schermo e PC attivi durante il gioco" Click="Option_Click" Margin="0,4"/>
                                 <CheckBox x:Name="AutoStartBox" Content="Avvia SimBoost con Windows (solo icona vicino all'orologio)" Click="AutoStart_Click" Margin="0,4"/>
+                                <CheckBox x:Name="AutoUpdateBox" Content="Aggiorna SimBoost da sola (si collega a GitHub)" Click="AutoUpdate_Click" Margin="0,4"/>
+                                <TextBlock x:Name="VersionText" Style="{StaticResource Note}" Margin="0,4,0,0"/>
                                 <WrapPanel Margin="0,12,0,0">
                                     <Button Content="Esporta configurazione" Click="ExportConfig_Click"/>
                                     <Button Content="Importa configurazione" Click="ImportConfig_Click"/>
@@ -212,7 +214,7 @@
                             4. Scheda <Bold>Partenza</Bold>: solo dopo, premi "Attiva le modifiche". Ctrl+Alt+R rimette tutto com'era.<LineBreak/>
                             5. Scheda <Bold>Misura</Bold>: tieni acceso solo ciò che dà una differenza misurabile.<LineBreak/>
                             <LineBreak/>
-                            I guadagni di solito sono piccoli. SimBoost non usa internet e non invia nulla.<LineBreak/>
+                            I guadagni di solito sono piccoli. SimBoost non invia nulla. Usa internet solo per aggiornarsi, se lo accendi.<LineBreak/>
                             L'app non è firmata: se Windows mostra "Windows ha protetto il PC" (SmartScreen), premi "Ulteriori informazioni" e poi "Esegui comunque", solo se il file viene da chi ti fidi.
                         </TextBlock>
                         <WrapPanel Margin="0,12,0,0">
@@ -388,12 +390,22 @@
         </Border>
 
         <Border Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Background="{StaticResource Back}" Padding="32,6">
+            <StackPanel>
+            <DockPanel x:Name="UpdateQuestion" Margin="0,0,0,6" Visibility="Collapsed">
+                <Button DockPanel.Dock="Right" Content="No" Click="UpdateNo_Click" Padding="14,4" Margin="8,0,0,0"/>
+                <Button DockPanel.Dock="Right" Content="Sì, aggiorna da sola" Click="UpdateYes_Click" Style="{StaticResource Primary}" Padding="14,4" FontSize="13" Margin="12,0,0,0"/>
+                <TextBlock VerticalAlignment="Center" TextWrapping="Wrap"
+                           Text="Vuoi che SimBoost si aggiorni da sola? Si collegherà a GitHub per cercare e scaricare le versioni nuove, senza inviare i tuoi dati."/>
+            </DockPanel>
             <DockPanel>
                 <Button x:Name="ExportButton" DockPanel.Dock="Right" Content="Esporta report" Click="Export_Click" IsEnabled="False" Padding="14,4" Margin="8,0,0,0"/>
                 <Button x:Name="RefreshButton" DockPanel.Dock="Right" Content="Aggiorna" Click="Refresh_Click" Padding="14,4" Margin="12,0,0,0"/>
+                <Button x:Name="UpdateButton" DockPanel.Dock="Right" Style="{StaticResource Primary}" Click="Update_Click"
+                        Padding="14,4" FontSize="13" Margin="8,0,0,0" Visibility="Collapsed"/>
                 <TextBlock x:Name="ModeText" DockPanel.Dock="Left" Margin="0,0,16,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
                 <TextBlock x:Name="Status" Style="{StaticResource Note}" VerticalAlignment="Center"/>
             </DockPanel>
+            </StackPanel>
         </Border>
     </Grid>
 </Window>

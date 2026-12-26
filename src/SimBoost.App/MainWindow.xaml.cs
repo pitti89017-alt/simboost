@@ -108,6 +108,7 @@ public partial class MainWindow : Window
                 AddLog(await Task.Run(() => _live.Tick(games, config)));
                 ShowSession(_live.Session.Active);
                 SessionReport.ItemsSource = _live.LastSession;
+                InstallIfHidden();
                 // Qui, sul thread della finestra: la richiesta vale per il thread che la fa.
                 AdviceProbe.KeepAwake(!_closed && _live.Session is { Active: true, Paused: false }
                     && _config is { RealMode: true, KeepAwake: true });

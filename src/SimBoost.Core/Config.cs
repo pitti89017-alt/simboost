@@ -51,6 +51,9 @@ public sealed class AppConfig
     /// <summary>Nome del gioco → opzioni diverse da quelle generali.</summary>
     public Dictionary<string, GameProfile> Profiles { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Aggiornamenti automatici: nullo finché non si risponde. Senza sì, niente internet.</summary>
+    public bool? AutoUpdate { get; set; }
+
     /// <summary>La guida del primo avvio è già stata vista.</summary>
     public bool FirstRunDone { get; set; }
 
@@ -69,6 +72,7 @@ public sealed class AppConfig
     {
         var config = FromJson(json);
         (config.RealMode, config.FirstRunDone, config.DoneTutorials) = (false, current.FirstRunDone, [.. current.DoneTutorials]);
+        config.AutoUpdate = current.AutoUpdate;
         List<string> summary =
         [
             .. config.ManualGames.Select(g => $"Gioco aggiunto a mano: {g.Name} in {g.InstallDir}"),

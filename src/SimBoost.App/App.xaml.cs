@@ -40,6 +40,27 @@ public partial class App : Application
             return;
         }
 
+        // --check-update <file>: cerca, scarica e controlla l'ultima versione, senza installarla.
+        if (e.Args is ["--check-update", var answer])
+        {
+            try
+            {
+                using var client = new UpdateClient();
+                var release = await client.LatestAsync(CancellationToken.None);
+                var temporary = Directory.CreateTempSubdirectory("simboost-controllo").FullName;
+                File.WriteAllText(answer, release is null ? "nessuna versione pubblicata"
+                    : $"{release.Version} {Path.GetFileName(await client.DownloadAsync(release, temporary, CancellationToken.None))}");
+                Directory.Delete(temporary, true);
+                Shutdown(0);
+            }
+            catch (Exception error)
+            {
+                File.WriteAllText(answer, "ERRORE: " + error.Message);
+                Shutdown(1);
+            }
+            return;
+        }
+
         // --quit: chiede all'app aperta di ripristinare e uscire (installer e disinstallazione).
         if (e.Args is ["--quit"])
         {
