@@ -6,12 +6,15 @@
 
 - Fase 5: controllo delle attività di Windows, diagnosi, schede Diagnosi e Tutorial, resoconto di fine sessione, schermo acceso durante il gioco.
 
+- Fase 7: installer senza amministratore, tray, avvio con Windows, interruttore grande, profili per gioco, esporta/importa, guida al primo avvio, report con registro e misure, checklist manuale.
 - Fase 6: scheda Misurazione con PresentMon 2.6.1, confronto A B B A A B, Ctrl+Alt+M.
 
 ## Testato in simulazione
 - Regole, journal, ripristino, sessione di gioco, batteria, piano mancante (`tests/`).
 
 ## Testato davvero (solo macchina virtuale Windows Server di GitHub, processi finti)
+- Installazione, aggiornamento e disinstallazione a sessione aperta, `--tray`, seconda copia, `--quit` (`tests/windows-install.ps1`).
+- A riposo, solo icona: CPU 0,8% di un core, RAM 32 MB di working set privato (colonna Memoria di Gestione attività), 121 MB di working set totale.
 - Priorità, EcoQoS, piano energetico, sospensione USB, figlio ereditato, ripristino alla chiusura del gioco e dopo l'uccisione dell'app (`tests/windows-live.ps1`).
 
 ## Non testato
@@ -28,10 +31,17 @@
 - Misurazione: sulla macchina di GitHub provata solo la cattura senza tracciamento dello schermo (quella con lo schermo non riporta fotogrammi lì). GPU busy e latenze non verificati.
 - Misurazione: mai provata con un gioco vero, con un utente normale nel gruppo "Performance Log Users", né con un anti-cheat. Il comando per aggiungersi al gruppo non è stato eseguito.
 
+## Criteri di accettazione ancora aperti
+- Installazione su un PC pulito (provata solo sulla macchina di GitHub, che ha già .NET).
+- Riavvio vero a metà sessione.
+- Pulsanti dei tutorial su Windows 11 e 10.
+- Sessione di 30 minuti con volante.
+- Prove sul PC dell'amico (`docs/PROVE-MANUALI.md`).
+- Mai premuti a mano: interruttore, profili, esporta/importa, avvio con Windows, menu dell'icona.
+
 ## Da sistemare
-- RAM a riposo misurata: circa 126-128 MB di working set (52-54 MB privati), sopra i 100 MB richiesti. Fase 7.
-- CPU a riposo misurata: circa 0,7-1,2% di un core. Da ridurre (fase 7).
+- RAM: sotto i 100 MB solo se si conta il working set privato; il working set totale è 121-147 MB.
 
 ## Manca
-- Fase 7.
 - Sospensione facoltativa di Windows Search: rimandata, serve un componente amministratore separato (anche per ripristinarla). Da decidere con l'utente.
+- Unione del ramo `preparazione` in `main`: serve il sì dell'utente.
