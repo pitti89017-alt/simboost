@@ -22,6 +22,18 @@ jobs:
           if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "SimBoost non ha finito in tempo" }
           Get-Content report.txt
           if ($p.ExitCode -ne 0) { throw "Report non riuscito" }
+      - name: Prova del ripristino
+        shell: pwsh
+        run: ./tests/windows-restore.ps1
+      - name: Immagini della finestra
+        shell: pwsh
+        run: |
+          $p = Start-Process out/SimBoost.exe -ArgumentList '--screenshot', "$pwd/shots" -PassThru
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "Immagini non pronte in tempo" }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: immagini
+          path: shots/
       - uses: actions/upload-artifact@v7
         with:
           name: SimBoost-win-x64

@@ -7,10 +7,10 @@
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
             <Button x:Name="RefreshButton" Content="Aggiorna" Click="Refresh_Click"/>
             <Button x:Name="ExportButton" Content="Esporta report" Click="Export_Click" IsEnabled="False"/>
-            <TextBlock Text="Sola lettura: non modifica nulla." VerticalAlignment="Center" Margin="8,0"/>
+            <TextBlock Text="Questa versione non modifica le impostazioni del PC." VerticalAlignment="Center" Margin="8,0"/>
         </StackPanel>
         <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="0,8,0,0" TextWrapping="Wrap"/>
-        <TabControl Background="{StaticResource Panel}">
+        <TabControl x:Name="Tabs" Background="{StaticResource Panel}">
             <TabItem Header="Hardware">
                 <TextBox x:Name="HardwareText" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
                          Background="{StaticResource Panel}" Foreground="{StaticResource Text}" BorderThickness="0" Padding="8"/>
@@ -47,6 +47,25 @@
                         <DataGridTextColumn Header="Perché" Binding="{Binding Reason}" Width="*"/>
                     </DataGrid.Columns>
                 </DataGrid>
+            </TabItem>
+            <TabItem Header="Ripristino">
+                <DockPanel Margin="8">
+                    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource Text}" Margin="0,0,0,8"
+                               Text="Prova del ripristino: le modifiche sono finte e non toccano il PC. L'unica cosa vera è una voce di avvio nel tuo utente, che resta finché c'è qualcosa da ripristinare. Ripristina tutto: Ctrl+Alt+R."/>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Content="Avvia sessione di prova" Click="StartDemo_Click"/>
+                        <Button Content="Ripristina tutto" Click="RestoreAll_Click"/>
+                    </StackPanel>
+                    <DataGrid x:Name="ValuesGrid" DockPanel.Dock="Top" Height="140">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Impostazione (finta)" Binding="{Binding Name}" Width="240"/>
+                            <DataGridTextColumn Header="Adesso" Binding="{Binding Now}" Width="200"/>
+                            <DataGridTextColumn Header="Da ripristinare a" Binding="{Binding Original}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock DockPanel.Dock="Top" Text="Registro" Foreground="{StaticResource Text}" Margin="0,8,0,4"/>
+                    <ListBox x:Name="LogList" Background="{StaticResource Panel}" Foreground="{StaticResource Text}"/>
+                </DockPanel>
             </TabItem>
         </TabControl>
     </DockPanel>

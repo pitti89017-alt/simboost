@@ -20,15 +20,5 @@ public static class ConfigStore
         }
     }
 
-    public static void Save(AppConfig config, string path)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var temporary = path + ".tmp";
-        using (var stream = new FileStream(temporary, FileMode.Create))
-        {
-            stream.Write(System.Text.Encoding.UTF8.GetBytes(config.ToJson()));
-            stream.Flush(flushToDisk: true);
-        }
-        File.Move(temporary, path, overwrite: true);
-    }
+    public static void Save(AppConfig config, string path) => AtomicFile.Write(path, config.ToJson());
 }

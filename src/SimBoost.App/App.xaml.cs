@@ -7,7 +7,9 @@ namespace SimBoost.App;
 
 public partial class App : Application
 {
-    protected override void OnStartup(StartupEventArgs e)
+    private Mutex? _single;
+
+    protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         // --report <file>: legge tutto, scrive il report ed esce, senza finestra.
@@ -26,6 +28,47 @@ public partial class App : Application
             }
             return;
         }
-        new global::SimBoost.App.MainWindow().Show();
+
+        // Una sola copia alla volta, così due processi non scrivono lo stesso journal.
+        _single = new Mutex(true, @"Local\SimBoost", out var first);
+        if (!first)
+        {
+            if (e.Args is not ["--restore"]) MessageBox.Show("SimBoost è già aperto.", "SimBoost");
+            Shutdown(0);
+            return;
+        }
+
+        // --restore: lanciato al prossimo accesso dalla voce di avvio.
+        if (e.Args is ["--restore"])
+        {
+            var service = new RestoreService();
+            service.RestoreAll();
+            Shutdown(service.Changes.Pending.Count == 0 ? 0 : 1);
+            return;
+        }
+
+        // --demo-start: avvia la sessione di prova ed esce senza ripristinare, come un crash.
+        if (e.Args is ["--demo-start"])
+        {
+            var service = new RestoreService();
+            service.StartDemo();
+            Shutdown(service.Changes.Pending.Count == RestoreService.Demo.Count ? 0 : 1);
+            return;
+        }
+
+        var window = new global::SimBoost.App.MainWindow();
+        window.Show();
+        if (e.Args is ["--screenshot", var folder])
+        {
+            await window.ScreenshotsAsync(folder);
+            window.Close();
+        }
+    }
+
+    // Spegnimento o disconnessione di Windows.
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        (MainWindow as global::SimBoost.App.MainWindow)?.RestoreAll("Ripristino allo spegnimento.");
+        base.OnSessionEnding(e);
     }
 }

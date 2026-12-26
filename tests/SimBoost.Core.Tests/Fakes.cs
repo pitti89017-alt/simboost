@@ -37,3 +37,38 @@ static class Fake
             Monitors = [new("A", 2560, 1440, 144, 165), new("B", 1920, 1080, 60, 60)],
         };
 }
+
+sealed class FakeSettings : ISettingAdapter
+{
+    private readonly Dictionary<string, string> _values = [];
+    public Action? OnWrite;
+    public int Writes;
+
+    public string this[SettingTarget t]
+    {
+        get => _values[t.Kind + t.Id];
+        set => _values[t.Kind + t.Id] = value;
+    }
+
+    public string? Read(SettingTarget t) => _values.GetValueOrDefault(t.Kind + t.Id);
+
+    public void Write(SettingTarget t, string value)
+    {
+        OnWrite?.Invoke();
+        Writes++;
+        this[t] = value;
+    }
+}
+
+sealed class FakeProcesses : Dictionary<int, ProcessIdentity>, IProcessTable
+{
+    public void Add(ProcessIdentity p) => this[p.Pid] = p;
+    public ProcessIdentity? Find(int pid) => this.GetValueOrDefault(pid);
+}
+
+sealed class FakeTrigger : IRestoreTrigger
+{
+    public bool Registered;
+    public void Register() => Registered = true;
+    public void Remove() => Registered = false;
+}
