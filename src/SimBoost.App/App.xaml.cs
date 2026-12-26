@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using SimBoost.Core;
@@ -53,7 +54,8 @@ public partial class App : Application
         if (!first)
         {
             if (e.Args is not (["--restore"] or ["--tray"])) Signal(ShowSignal);
-            Shutdown(0);
+            // --restore non ha potuto ripristinare nulla: non deve risultare riuscito.
+            Shutdown(e.Args is ["--restore"] ? 1 : 0);
             return;
         }
 
@@ -117,16 +119,22 @@ public partial class App : Application
         catch (AbandonedMutexException) { return true; }
     }
 
+    // Si aspetta la fine del processo: il blocco di copia unica si libera un attimo prima,
+    // mentre l'eseguibile è ancora in uso.
     private static bool Quit()
     {
-        if (!Mutex.TryOpenExisting(@"Local\SimBoost", out var running)) return true;
-        using (running)
+        using var own = Process.GetCurrentProcess();
+        var others = Process.GetProcessesByName(own.ProcessName)
+            .Where(p => p.Id != own.Id && p.SessionId == own.SessionId).ToList();
+        if (others.Count == 0) return true;
+        var limit = Stopwatch.StartNew();
+        // Appena avviata, l'app potrebbe non essere ancora in ascolto: il segnale si ripete.
+        while (limit.Elapsed < TimeSpan.FromSeconds(30))
         {
             Signal(QuitSignal);
-            if (!Acquire(running, TimeSpan.FromSeconds(30))) return false;
-            running.ReleaseMutex();
-            return true;
+            if (others.All(p => p.WaitForExit(500))) return true;
         }
+        return false;
     }
 
     private void Open_Click(object sender, RoutedEventArgs e) => Links.Open((sender as System.Windows.Controls.Button)?.Tag as string);
