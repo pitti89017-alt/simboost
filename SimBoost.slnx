@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SimBoost.Core/SimBoost.Core.csproj" />
+    <Project Path="src/SimBoost.Windows/SimBoost.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SimBoost.Core.Tests/SimBoost.Core.Tests.csproj" />
+  </Folder>
+</Solution>
