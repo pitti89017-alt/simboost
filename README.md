@@ -2,7 +2,7 @@
 
 Prepara il PC quando avvii un simulatore di guida e rimette tutto com'era quando lo chiudi. Windows 10 (22H2) e 11.
 
-I guadagni di solito sono piccoli e nessuno è stato ancora misurato. SimBoost non usa internet e non invia nulla.
+I guadagni di solito sono piccoli e nessuno è stato ancora misurato. SimBoost non invia nulla. Usa internet solo per aggiornarsi da sola, e solo se rispondi sì: cerca le versioni in questa pagina GitHub, ne controlla l'impronta e le installa quando non stai giocando (si spegne da "Altre opzioni").
 
 ## Installare
 1. Scarica `SimBoost-Setup.exe` (artefatto **SimBoost-Setup** dell'ultima compilazione, nella scheda Actions di GitHub).

@@ -10,6 +10,8 @@
 - Nuova grafica (versione 1.1.0): menu in alto, Partenza con la pista e i semafori, pagina Misura con grafico. L'aggiornamento automatico non è stato fatto: aspetta un sì.
 - Fase 6: scheda Misurazione con PresentMon 2.6.1, confronto A B B A A B, Ctrl+Alt+M.
 
+- Aggiornamento automatico: release da `main`, consenso nell'app, controllo dell'impronta.
+
 ## Testato in simulazione
 - Regole, journal, ripristino, sessione di gioco, batteria, piano mancante (`tests/`).
 
@@ -19,6 +21,7 @@
 - Priorità, EcoQoS, piano energetico, sospensione USB, figlio ereditato, ripristino alla chiusura del gioco e dopo l'uccisione dell'app (`tests/windows-live.ps1`).
 
 ## Non testato
+- Aggiornamento automatico sul PC vero; l'installazione avviata dall'app dopo un download vero (provati separati: download e controllo, installer che chiude e riapre).
 - Grafica: controllata solo sulle immagini della macchina di GitHub, in simulazione e con prove di esempio. Mai viste in movimento le animazioni, lo stato "Attivo", i menu aperti, lo schermo ingrandito (125%, 150%) e un PC vero.
 - A riposo dopo la nuova grafica: 34 MB solo icona e 53 MB con la finestra aperta (working set privato, macchina di GitHub).
 - Permessi da utente normale: la macchina di GitHub gira da amministratore. Piano energetico e sospensione USB potrebbero essere rifiutati sul PC vero (l'app lo scrive nel registro).
