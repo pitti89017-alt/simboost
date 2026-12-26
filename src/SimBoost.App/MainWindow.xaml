@@ -11,7 +11,7 @@
             <GradientStop Color="#00FF3B30" Offset="1"/>
         </RadialGradientBrush>
     </Window.Resources>
-    <Grid>
+    <Grid Background="{StaticResource Back}">
         <Grid.RowDefinitions>
             <RowDefinition/>
             <RowDefinition Height="Auto"/>
@@ -98,7 +98,15 @@
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                     <TextBlock Text="Quando parte" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,10,0"/>
                                     <ComboBox x:Name="ProfileBox" Width="220" SelectionChanged="Profile_Changed" Margin="0,0,10,0"/>
-                                    <Button x:Name="DropProfileButton" Content="Torna alle opzioni generali" Click="DropProfile_Click" IsEnabled="False"/>
+                                    <Button x:Name="DropProfileButton" Content="Torna alle opzioni generali" Click="DropProfile_Click" IsEnabled="False">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsEnabled" Value="False"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
                                     <TextBlock x:Name="ProfileText" Style="{StaticResource Note}" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <UniformGrid Columns="4" Margin="0,0,-20,0">
@@ -176,9 +184,9 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Nome" Binding="{Binding Name}" Width="180"/>
                         <DataGridTextColumn Header="Categoria" Binding="{Binding Category}" Width="100"/>
-                        <DataGridTextColumn Header="CPU %" Binding="{Binding Cpu, StringFormat=F1}" Width="60"/>
-                        <DataGridTextColumn Header="RAM MB" Binding="{Binding Ram}" Width="70"/>
-                        <DataGridTextColumn Header="Disco KB/s" Binding="{Binding Disk}" Width="80"/>
+                        <DataGridTextColumn Header="CPU %" Binding="{Binding Cpu, StringFormat=F1}" Width="72"/>
+                        <DataGridTextColumn Header="RAM MB" Binding="{Binding Ram}" Width="88"/>
+                        <DataGridTextColumn Header="Disco KB/s" Binding="{Binding Disk}" Width="104"/>
                         <DataGridTextColumn Header="Editore" Binding="{Binding Publisher}" Width="160"/>
                         <DataGridTextColumn Header="Perché" Binding="{Binding Reason}" Width="*"/>
                     </DataGrid.Columns>
@@ -371,7 +379,7 @@
             <Path Data="M 3,0 H 6 L 1,18 H -2 Z" Fill="#59FF3B30" Margin="1,0,0,0"/>
             <TextBlock Text="SimBoost" Style="{StaticResource Heading}" FontSize="14" VerticalAlignment="Center" Margin="8,0,0,0"/>
         </StackPanel>
-        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,16,32,0" Padding="3" CornerRadius="99"
+        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,16,32,0" Padding="3" CornerRadius="17"
                 Background="#CC101217" BorderBrush="#24FFFFFF" BorderThickness="1">
             <StackPanel Orientation="Horizontal">
                 <RadioButton x:Name="SimulationRadio" Content="Simulazione" Style="{StaticResource Segment}" GroupName="Modo" Click="Simulation_Click"/>

@@ -40,6 +40,16 @@ public sealed record TutorialView(Tutorial Tutorial, bool Done)
     public Visibility SourceVisibility => Source is null ? Visibility.Collapsed : Visibility.Visible;
 }
 
+/// <summary>Raggio pari a metà altezza: con un numero fisso grande WPF disegnerebbe un ovale.</summary>
+public sealed class HalfHeight : System.Windows.Data.IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) =>
+        new CornerRadius((double)value / 2);
+
+    public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
 public sealed record NumberView(string Name, string B, string A, string Note);
 
 public sealed record RunCell(string Side, string Label, Brush Colour, Brush Fill);

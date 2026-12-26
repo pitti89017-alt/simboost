@@ -213,8 +213,9 @@ public partial class MainWindow : Window
     private async Task SaveImageAsync(string folder, int number)
     {
         await Task.Delay(700);
-        var image = new RenderTargetBitmap((int)ActualWidth, (int)ActualHeight, 96, 96, PixelFormats.Pbgra32);
-        image.Render((Visual)Content);
+        var root = (FrameworkElement)Content;
+        var image = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        image.Render(root);
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(image));
         using var file = File.Create(Path.Combine(folder, $"scheda-{number:00}.png"));
@@ -288,10 +289,7 @@ public partial class MainWindow : Window
                 r.Process.Publisher, r.Classification.Reason)).ToList();
             ActivityList.ItemsSource = _scan.Activity.Select(f => new FindingView(f)).ToList();
             DiagnosisList.ItemsSource = _scan.Diagnosis.Select(f => new FindingView(f)).ToList();
-            CheckList.ItemsSource = _scan.Activity
-                .Concat(_scan.Diagnosis.Where(f => f.Status == FindingStatus.Warning))
-                .OrderByDescending(f => f.Status == FindingStatus.Warning).Take(5)
-                .Select(f => new FindingView(f)).ToList();
+            ShowChecks(_scan);
             ShowTutorials();
             ShowProfiles();
             ExportButton.IsEnabled = true;
@@ -302,6 +300,16 @@ public partial class MainWindow : Window
             Status.Text = "Lettura non riuscita: " + error.Message;
         }
         finally { RefreshButton.IsEnabled = true; }
+    }
+
+    // In Partenza: gli avvisi per nome, il resto in un conteggio. Il dettaglio è in Controlli.
+    private void ShowChecks(ScanResult scan)
+    {
+        var all = scan.Activity.Concat(scan.Diagnosis).ToList();
+        var shown = all.Where(f => f.Status == FindingStatus.Warning).Take(3).ToList();
+        var fine = all.Count(f => f.Status == FindingStatus.Ok);
+        if (fine > 0) shown.Add(new($"{fine} controlli a posto", FindingStatus.Ok, "L'elenco è in Controlli."));
+        CheckList.ItemsSource = shown.Select(f => new FindingView(f)).ToList();
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync();
