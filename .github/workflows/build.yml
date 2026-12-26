@@ -30,9 +30,12 @@ jobs:
         run: |
           $p = Start-Process out/SimBoost.exe -ArgumentList '--screenshot', "$pwd/shots" -PassThru
           if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "Immagini non pronte in tempo" }
-          "uscita: $($p.ExitCode)"
-          Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='.NET Runtime'} -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { $_.Message }
-          Get-ChildItem shots/*.png | ForEach-Object { "IMG $($_.Name) $([Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName)))" }
+          if ($p.ExitCode -ne 0) { throw "Immagini non riuscite: $($p.ExitCode)" }
+          # Righe corte: il lettore del registro perde quelle troppo lunghe.
+          Get-ChildItem shots/*.png | ForEach-Object {
+            $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))
+            for ($i = 0; $i -lt $b.Length; $i += 4000) { "IMG $($_.Name) $($b.Substring($i, [Math]::Min(4000, $b.Length - $i)))" }
+          }
       - uses: actions/upload-artifact@v7
         with:
           name: immagini
