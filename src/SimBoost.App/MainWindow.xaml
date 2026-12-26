@@ -37,6 +37,11 @@
             </TabItem>
             <TabItem Header="Processi">
                 <DataGrid x:Name="ProcessGrid">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="ToolTip" Value="{Binding Reason}"/>
+                        </Style>
+                    </DataGrid.RowStyle>
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Nome" Binding="{Binding Name}" Width="180"/>
                         <DataGridTextColumn Header="Categoria" Binding="{Binding Category}" Width="100"/>

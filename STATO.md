@@ -2,22 +2,24 @@
 
 ## Fatto
 - Fase 1: piano approvato (`docs/PIANO.md`).
-- Fase 2: rilevamento in sola lettura di hardware, giochi e processi; finestra con tre schede; report; aggiunta di un gioco a mano e conferma dell'eseguibile.
+- Fase 2: rilevamento in sola lettura di hardware, giochi e processi.
+- Fase 3: journal atomico, ripristino, PID riusato, voce RunOnce, "Ripristina tutto", Ctrl+Alt+R, sessione di prova con impostazioni finte.
 
 ## Testato in simulazione
-- Regole di giochi, hardware e processi, configurazione, report (`tests/`).
+- Regole, hardware, processi, journal e ripristino, inizio e fine sessione (`tests/`).
 
 ## Testato davvero (solo macchina virtuale Windows Server di GitHub)
-- Avvio con `--report`: lettura di CPU, GPU, RAM, dischi, monitor, processi e firme.
+- Lettura di hardware, processi e firme; apertura delle quattro schede.
+- Ripristino di valori finti: dal comando della voce RunOnce e alla riapertura dell'app.
 
 ## Non testato
-- Finestra dell'app (mai vista).
-- Windows 10 e 11 veri; portatile; GPU NVIDIA o AMD; CPU ibrida; più monitor.
-- Ricerca dei giochi (Steam, EA app, iRacing) su un PC vero.
+- Accesso o riavvio reale che lancia la voce RunOnce; spegnimento di Windows.
+- Ripristino chiudendo la finestra, pulsanti, Ctrl+Alt+R.
+- Windows 10 e 11 veri, portatile, GPU NVIDIA o AMD, CPU ibrida, più monitor, ricerca dei giochi.
 - Testi degli editori nelle regole "Rallenta": confermato solo il formato "Microsoft Corporation".
-- Uso di memoria e CPU dell'app a riposo.
+- Uso di memoria e CPU a riposo.
 
 ## Manca
-- Ok dell'utente alla fase 2.
-- Fasi 3-7. La modifica a mano delle categorie esiste nella logica ma non ancora nella finestra.
-- Riconoscimento dei software di volante per marca: non previsto; i processi sconosciuti non si toccano.
+- Fasi 4-7.
+- Fase 4: modifiche vere (priorità, EcoQoS, piano energetico, sospensione USB) e ciclo di controllo dei giochi (`SessionTracker` esiste, non è ancora collegato).
+- Modifica a mano delle categorie dalla finestra.
