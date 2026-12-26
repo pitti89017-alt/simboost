@@ -35,6 +35,8 @@ $app.Refresh(); $before = $app.TotalProcessorTime
 Start-Sleep 60
 $app.Refresh()
 "MISURA a riposo: CPU {0:N2}% di un core, RAM {1:N0} MB (working set), {2:N0} MB privati" -f (($app.TotalProcessorTime - $before).TotalSeconds / 60 * 100), ($app.WorkingSet64 / 1MB), ($app.PrivateMemorySize64 / 1MB)
+"MISURA prima del gioco: priorità $(Priority $bg), piano $(Plan)"; powercfg /list
+if (Test-Path "$data\journal.json") { Get-Content "$data\journal.json" -Raw }
 Assert ((Priority $bg) -eq 'Normal' -and (Plan) -eq $balanced) "senza gioco non cambia nulla"
 
 $game = Start-Process "$root\Sim\sim.exe" -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 600' -PassThru -WindowStyle Hidden
