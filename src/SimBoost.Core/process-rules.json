@@ -1,6 +1,6 @@
 {
   "untouchable": [
-    "SimBoost.exe",
+    "SimBoost.exe", "PresentMon.exe",
     "System", "Registry", "Secure System", "Memory Compression",
     "csrss.exe", "smss.exe", "wininit.exe", "winlogon.exe", "services.exe", "lsass.exe", "LsaIso.exe", "dwm.exe", "fontdrvhost.exe",
     "audiodg.exe", "MsMpEng.exe", "MpDefenderCoreService.exe", "NisSrv.exe", "SecurityHealthService.exe",

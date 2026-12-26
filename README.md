@@ -2,7 +2,7 @@
 
 App desktop per Windows 10 e 11 che prepara il PC quando si avvia un simulatore di guida e rimette tutto com'era alla chiusura.
 
-**Stato:** fase 5 di 7. Mostra anche diagnosi e tutorial. Può ridurre la priorità dei programmi in background e cambiare il piano energetico durante il gioco. **Parte in simulazione**: non modifica nulla finché non lo accendi. Vedi [STATO.md](STATO.md).
+**Stato:** fase 6 di 7. Mostra diagnosi e tutorial, e misura le prestazioni. Può ridurre la priorità dei programmi in background e cambiare il piano energetico durante il gioco. **Parte in simulazione**: non modifica nulla finché non lo accendi. Vedi [STATO.md](STATO.md).
 
 ## Provarla
 1. Su GitHub apri **Actions**, l'ultima esecuzione verde di **build**, e scarica **SimBoost-win-x64** (serve aver fatto l'accesso).
@@ -28,5 +28,14 @@ Fallo solo dopo aver provato il ripristino.
 ## Diagnosi e tutorial
 - Nella scheda **Tutorial** premi ogni **Apri impostazione** e controlla che si apra la pagina giusta.
 - I testi sono in `Tutorial SimBoost.md`, accanto all'eseguibile: si possono modificare senza ricompilare.
+
+## Misurazione A/B
+1. La prima volta: apri PowerShell come amministratore, poi esci da Windows e rientra.
+
+```powershell
+Add-LocalGroupMember -SID S-1-5-32-559 -Member "$env:USERNAME"
+```
+2. Apri il gioco, scrivi il nome del suo eseguibile nella scheda **Misurazione** e premi Ctrl+Alt+M in pista.
+3. Fai almeno 3 prove per configurazione, nell'ordine che ti indica (A B B A A B), cambiando le opzioni a gioco chiuso.
 
 Per toglierla: premi prima **Ripristina tutto**, cancella la cartella estratta e `%APPDATA%\SimBoost`.

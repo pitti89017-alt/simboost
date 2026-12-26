@@ -102,4 +102,9 @@ public class ProcessTests
         Assert.Equal(2_000_000, usage[1].DiskBytesPerSecond);
         Assert.False(usage.ContainsKey(2));
     }
+
+    [Fact]
+    public void The_measuring_tool_is_never_slowed() =>
+        Assert.Contains("PresentMon.exe", ProcessRules.Default.Untouchable, StringComparer.OrdinalIgnoreCase);
+
 }

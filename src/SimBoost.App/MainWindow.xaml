@@ -64,6 +64,35 @@
                     </ScrollViewer>
                 </DockPanel>
             </TabItem>
+            <TabItem Header="Misurazione">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12">
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Text}"
+                                   Text="Confronta due configurazioni. A: per esempio senza le modifiche di SimBoost. B: con le modifiche. Cambia una sola cosa, a gioco chiuso. Stessa pista, auto, meteo, avversari e impostazioni. SimBoost non misura il ritardo reale tra volante e schermo."/>
+                        <TextBlock x:Name="AccessText" TextWrapping="Wrap" Foreground="Orange" Margin="0,8,0,0"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <TextBlock Text="Eseguibile del gioco" Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox x:Name="MeasureGame" Width="220" Padding="4"/>
+                            <TextBlock Text="Durata (s)" Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="16,0,8,0"/>
+                            <ComboBox x:Name="DurationBox" Width="80" SelectedIndex="1">
+                                <ComboBoxItem Content="60"/>
+                                <ComboBoxItem Content="120"/>
+                                <ComboBoxItem Content="300"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <TextBlock x:Name="NextRun" Foreground="{StaticResource Text}" FontSize="16" Margin="0,12,0,4"/>
+                        <WrapPanel>
+                            <Button x:Name="MeasureButton" Content="Avvia prova (Ctrl+Alt+M)" Click="Measure_Click"/>
+                            <Button Content="Scarta l'ultima prova" Click="DropRun_Click"/>
+                            <Button Content="Ricomincia da capo" Click="ResetRuns_Click"/>
+                        </WrapPanel>
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Text}" Margin="0,4"
+                                   Text="La prova parte dopo 10 secondi, per tornare in pista. Un suono segna l'inizio e la fine."/>
+                        <TextBlock x:Name="MeasureStatus" TextWrapping="Wrap" Foreground="{StaticResource Text}" Margin="0,8"/>
+                        <TextBlock x:Name="ResultText" TextWrapping="Wrap" Foreground="{StaticResource Text}" FontFamily="Consolas"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
             <TabItem Header="Hardware">
                 <TextBox x:Name="HardwareText" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
                          Background="{StaticResource Panel}" Foreground="{StaticResource Text}" BorderThickness="0" Padding="8"/>

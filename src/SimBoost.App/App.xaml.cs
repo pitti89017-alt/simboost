@@ -29,6 +29,15 @@ public partial class App : Application
             return;
         }
 
+        // --measure <gioco.exe> <secondi> <risultato>: una prova senza finestra.
+        if (e.Args is ["--measure", var process, var seconds, var result] && int.TryParse(seconds, out var duration))
+        {
+            var capture = await PresentMon.CaptureAsync(process, duration, result + ".csv", CancellationToken.None);
+            File.WriteAllText(result, capture.Metrics?.ToString() ?? "ERRORE: " + capture.Message);
+            Shutdown(capture.Metrics is null ? 1 : 0);
+            return;
+        }
+
         // Una sola copia alla volta, così due processi non scrivono lo stesso journal.
         _single = new Mutex(true, @"Local\SimBoost", out var first);
         if (!first)

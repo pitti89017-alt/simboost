@@ -6,6 +6,8 @@
 
 - Fase 5: controllo delle attività di Windows, diagnosi, schede Diagnosi e Tutorial, resoconto di fine sessione, schermo acceso durante il gioco.
 
+- Fase 6: scheda Misurazione con PresentMon 2.6.1, confronto A B B A A B, Ctrl+Alt+M.
+
 ## Testato in simulazione
 - Regole, journal, ripristino, sessione di gioco, batteria, piano mancante (`tests/`).
 
@@ -23,10 +25,12 @@
 - Se `SetThreadExecutionState` impedisce la manutenzione automatica guidando solo col volante: non verificato.
 - Tutorial: Steam, NVIDIA, AMD e BIOS non confermati su fonti ufficiali (vedi la riga "Verifica" di ogni scheda).
 
+- Misurazione: mai provata con un gioco vero, con un utente normale nel gruppo "Performance Log Users", né con un anti-cheat. Il comando per aggiungersi al gruppo non è stato eseguito.
+
 ## Da sistemare
 - RAM a riposo misurata: circa 126-128 MB di working set (52-54 MB privati), sopra i 100 MB richiesti. Fase 7.
 - CPU a riposo misurata: circa 0,7-1,2% di un core. Da ridurre (fase 7).
 
 ## Manca
-- Fasi 6-7.
+- Fase 7.
 - Sospensione facoltativa di Windows Search: rimandata, serve un componente amministratore separato (anche per ripristinarla). Da decidere con l'utente.

@@ -15,6 +15,14 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet test tests/SimBoost.Core.Tests
       - run: dotnet publish src/SimBoost.App -c Release -r win-x64 --self-contained -warnaserror -o out
+      - name: PresentMon di Intel, con licenza
+        shell: pwsh
+        run: |
+          $base = 'https://github.com/GameTechDev/PresentMon'
+          Invoke-WebRequest "$base/releases/download/v2.6.1/PresentMon-2.6.1-x64.exe" -OutFile out/PresentMon.exe
+          $hash = (Get-FileHash out/PresentMon.exe -Algorithm SHA256).Hash
+          if ($hash -ne '809C339627136CB618B1C702A330045614D90BED42A9A4C74F0D817D8142845A') { throw "PresentMon diverso: $hash" }
+          Invoke-WebRequest "https://raw.githubusercontent.com/GameTechDev/PresentMon/v2.6.1/LICENSE.txt" -OutFile out/PresentMon-LICENSE.txt
       - name: Prova in sola lettura sulla macchina di GitHub
         shell: pwsh
         run: |
@@ -28,6 +36,9 @@ jobs:
       - name: Prova delle modifiche vere (macchina usa e getta)
         shell: pwsh
         run: ./tests/windows-live.ps1
+      - name: Cattura vera con PresentMon
+        shell: pwsh
+        run: ./tests/windows-measure.ps1
       - name: Immagini della finestra
         shell: pwsh
         run: |
@@ -45,7 +56,7 @@ jobs:
           path: shots/
       - name: Tutte le schede si aprono
         shell: pwsh
-        run: if ((Get-ChildItem shots/*.png).Count -ne 7) { throw "Una scheda della finestra non si apre" }
+        run: if ((Get-ChildItem shots/*.png).Count -ne 8) { throw "Una scheda della finestra non si apre" }
       - uses: actions/upload-artifact@v7
         with:
           name: SimBoost-win-x64

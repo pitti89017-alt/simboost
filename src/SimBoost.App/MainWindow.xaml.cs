@@ -23,7 +23,7 @@ public partial class MainWindow : Window
     private readonly string? _configWarning;
     private sealed record ValueRow(string Name, string? Now, string? Original);
 
-    private const int HotKeyId = 1, WmHotKey = 0x0312;
+    private const int HotKeyId = 1, MeasureKeyId = 2, WmHotKey = 0x0312;
 
     [DllImport("user32.dll")]
     private static extern bool RegisterHotKey(nint window, int id, uint modifiers, uint key);
@@ -44,6 +44,7 @@ public partial class MainWindow : Window
             RestoreAll("Ripristino dopo una chiusura imprevista.");
             ShowOptions();
             LoadTutorials();
+            LoadComparison();
             await RefreshAsync();
             await WatchAsync();
         };
@@ -63,10 +64,17 @@ public partial class MainWindow : Window
                 handled = true;
                 RestoreAll("Ripristino da tastiera.");
             }
+            if (message == WmHotKey && w == MeasureKeyId)
+            {
+                handled = true;
+                Measure_Click(null, null);
+            }
             return 0;
         });
         if (!RegisterHotKey(handle, HotKeyId, control | alt | noRepeat, 'R'))
             AddLog(["Ctrl+Alt+R è già usata da un altro programma."]);
+        if (!RegisterHotKey(handle, MeasureKeyId, control | alt | noRepeat, 'M'))
+            AddLog(["Ctrl+Alt+M è già usata da un altro programma."]);
     }
 
     /// <summary>Ripristina le prove finte e le modifiche vere.</summary>
@@ -76,6 +84,7 @@ public partial class MainWindow : Window
     public void Stop(string reason)
     {
         _closed = true;
+        _measuring?.Cancel();
         AdviceProbe.KeepAwake(false);
         Restore(reason, _live.Stop);
     }
