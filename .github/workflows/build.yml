@@ -30,6 +30,7 @@ jobs:
         run: |
           $p = Start-Process out/SimBoost.exe -ArgumentList '--screenshot', "$pwd/shots" -PassThru
           if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "Immagini non pronte in tempo" }
+          Get-ChildItem shots/*.png | ForEach-Object { "IMG $($_.Name) $([Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName)))" }
       - uses: actions/upload-artifact@v7
         with:
           name: immagini
