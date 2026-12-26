@@ -31,7 +31,8 @@ public static class PresentMon
         return user.IsInRole(new SecurityIdentifier("S-1-5-32-559")) || user.IsInRole(WindowsBuiltInRole.Administrator);
     }
 
-    public static async Task<Capture> CaptureAsync(string process, int seconds, string csv, CancellationToken cancel)
+    public static async Task<Capture> CaptureAsync(
+        string process, int seconds, string csv, CancellationToken cancel, bool trackDisplay = true)
     {
         if (!FrameCsv.IsProcessName(process)) return new(null, "Scrivi il nome dell'eseguibile del gioco, per esempio gioco.exe.");
         if (!File.Exists(Executable)) return new(null, "PresentMon.exe non è accanto a SimBoost.");
@@ -54,6 +55,10 @@ public static class PresentMon
             "--session_name", "SimBoost", "--stop_existing_session", "--no_console_stats",
         })
             info.ArgumentList.Add(argument);
+        // Senza schermo (macchina di prova) PresentMon riporta fotogrammi solo se non segue la visualizzazione.
+        if (!trackDisplay)
+            foreach (var argument in new[] { "--no_track_display", "--no_track_gpu", "--no_track_input" })
+                info.ArgumentList.Add(argument);
 
         using var tool = Process.Start(info)!;
         var errors = tool.StandardError.ReadToEndAsync();

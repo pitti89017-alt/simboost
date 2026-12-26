@@ -25,6 +25,7 @@
 - Se `SetThreadExecutionState` impedisce la manutenzione automatica guidando solo col volante: non verificato.
 - Tutorial: Steam, NVIDIA, AMD e BIOS non confermati su fonti ufficiali (vedi la riga "Verifica" di ogni scheda).
 
+- Misurazione: sulla macchina di GitHub provata solo la cattura senza tracciamento dello schermo (quella con lo schermo non riporta fotogrammi lì). GPU busy e latenze non verificati.
 - Misurazione: mai provata con un gioco vero, con un utente normale nel gruppo "Performance Log Users", né con un anti-cheat. Il comando per aggiungersi al gruppo non è stato eseguito.
 
 ## Da sistemare

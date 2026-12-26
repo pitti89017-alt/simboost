@@ -29,10 +29,11 @@ public partial class App : Application
             return;
         }
 
-        // --measure <gioco.exe> <secondi> <risultato>: una prova senza finestra.
-        if (e.Args is ["--measure", var process, var seconds, var result] && int.TryParse(seconds, out var duration))
+        // --measure <gioco.exe> <secondi> <risultato> [--no-display]: una prova senza finestra.
+        if (e.Args is ["--measure", var process, var seconds, var result, .. var rest] && int.TryParse(seconds, out var duration))
         {
-            var capture = await PresentMon.CaptureAsync(process, duration, result + ".csv", CancellationToken.None);
+            var capture = await PresentMon.CaptureAsync(process, duration, result + ".csv", CancellationToken.None,
+                trackDisplay: rest is not ["--no-display"]);
             File.WriteAllText(result, capture.Metrics?.ToString() ?? "ERRORE: " + capture.Message);
             Shutdown(capture.Metrics is null ? 1 : 0);
             return;
