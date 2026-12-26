@@ -7,6 +7,14 @@ $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
 $browser = Start-Process $edge -ArgumentList '--no-first-run', "--user-data-dir=$env:RUNNER_TEMP\edge", "file:///$($page -replace '\\','/')" -PassThru
 try {
   Start-Sleep 8
+  # DIAGNOSI TEMPORANEA: cosa vede PresentMon senza filtri?
+  "Sessione dello script: $((Get-Process -Id $PID).SessionId); Edge: $((Get-Process msedge | Group-Object SessionId).Name -join ',')"
+  foreach ($extra in @(@(), @('--no_track_display','--no_track_gpu','--no_track_input'))) {
+    $all = "$env:RUNNER_TEMP\tutto.csv"; Remove-Item $all -ErrorAction SilentlyContinue
+    & out/PresentMon.exe --timed 10 --terminate_after_timed --stop_existing_session --no_console_stats --output_file $all @extra 2>&1 | Out-String
+    if (Test-Path $all) { "DIAG $extra : $(Get-Content $all -TotalCount 1)"; Import-Csv $all | Group-Object Application, PresentRuntime | ForEach-Object { "DIAG $($_.Name) = $($_.Count)" } }
+    else { "DIAG $extra : nessun fotogramma da nessun processo" }
+  }
   $ok = $false
   # Sulla macchina di prova non c'è scheda video: se Edge non presenta, si prova il compositore di Windows.
   foreach ($target in 'msedge.exe', 'dwm.exe') {
