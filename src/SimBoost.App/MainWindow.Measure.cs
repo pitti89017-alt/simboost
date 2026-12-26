@@ -2,6 +2,9 @@ using System.IO;
 using System.Media;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using Path = System.IO.Path;
 using SimBoost.Core;
 using SimBoost.Windows;
 
@@ -31,6 +34,72 @@ public partial class MainWindow
     {
         NextRun.Text = $"Prossima prova: {_comparison.Runs.Count + 1}, configurazione {_comparison.NextSide}";
         ResultText.Text = _comparison.Runs.Count == 0 ? "" : _comparison.Summary();
+        HeadlineText.Text = _comparison.Headline();
+        WarningText.Text = string.Join('\n', _comparison.Warnings());
+        NumberList.ItemsSource = _comparison.Results().Take(3).Select(r => new NumberView(
+            r.Name.Replace(" (FPS)", ""), r.B.ToString("F0"), r.A.ToString("F0"), r.Verdict switch
+            {
+                Verdict.TooFew => $"servono {Comparison.RunsPerSide} prove per lato",
+                Verdict.Better => "B meglio di A",
+                Verdict.Worse => "B peggio di A",
+                _ => "differenza dentro il rumore",
+            })).ToList();
+        var runs = _comparison.Runs;
+        var next = new Comparison { Runs = [.. runs] };
+        var cells = new List<RunCell>();
+        for (var i = 0; i < Math.Max(6, runs.Count); i++)
+        {
+            var done = i < runs.Count;
+            char side;
+            if (done) side = runs[i].Side;
+            else
+            {
+                side = next.NextSide;
+                next.Runs.Add(new(side, new(0, 0, 0, 0, 0, null, null, null), default, ""));
+            }
+            cells.Add(new(side.ToString(), done ? $"prova {i + 1}" : "da fare",
+                (Brush)FindResource(side == 'B' ? "Accent" : "Text"), done ? (Brush)FindResource("Raised") : Brushes.Transparent));
+        }
+        RunList.ItemsSource = cells;
+        LoadChart();
+    }
+
+    private IReadOnlyList<double> _seriesA = [], _seriesB = [];
+
+    // Il grafico mostra l'ultima prova di ogni lato, se il suo file c'è ancora.
+    private void LoadChart()
+    {
+        IReadOnlyList<double> Read(char side)
+        {
+            if (_comparison.Runs.LastOrDefault(r => r.Side == side)?.Csv is not { } name) return [];
+            try { return FrameCsv.Series(File.ReadAllText(Path.Combine(MeasureFolder, Path.GetFileName(name))), 400); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return []; }
+        }
+        (_seriesA, _seriesB) = (Read('A'), Read('B'));
+        ChartPanel.Visibility = _seriesA.Count + _seriesB.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        DrawChart();
+    }
+
+    private void Chart_SizeChanged(object sender, SizeChangedEventArgs e) => DrawChart();
+
+    private void DrawChart()
+    {
+        Chart.Children.Clear();
+        double width = Chart.ActualWidth, height = Chart.ActualHeight;
+        var top = _seriesA.Concat(_seriesB).DefaultIfEmpty(0).Max();
+        ChartScale.Text = $"tempo di ogni fotogramma, in alto {top:F0} ms";
+        if (width <= 0 || top <= 0) return;
+        for (var i = 0; i < 4; i++)
+            Chart.Children.Add(new Line { X2 = width, Y1 = height * i / 3, Y2 = height * i / 3, Stroke = (Brush)FindResource("Line"), StrokeThickness = 1 });
+        foreach (var (series, brush) in new[] { (_seriesA, (Brush)Brushes.Gray), (_seriesB, (Brush)FindResource("Accent")) })
+        {
+            if (series.Count < 2) continue;
+            Chart.Children.Add(new Polyline
+            {
+                Stroke = brush, StrokeThickness = 1.4, StrokeLineJoin = PenLineJoin.Round,
+                Points = new(series.Select((v, i) => new Point(width * i / (series.Count - 1), height - v / top * (height - 2)))),
+            });
+        }
     }
 
     private void SaveComparison() => Try(() =>
@@ -76,7 +145,7 @@ public partial class MainWindow
             if (capture.Metrics is { } metrics)
             {
                 _comparison.Game = game;
-                _comparison.Runs.Add(new(side, metrics, DateTime.Now, setup));
+                _comparison.Runs.Add(new(side, metrics, DateTime.Now, setup, Path.GetFileName(csv)));
                 SaveComparison();
                 ShowComparison();
             }

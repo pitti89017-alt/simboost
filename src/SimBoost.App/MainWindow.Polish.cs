@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
-using System.Windows.Media;
 using Microsoft.Win32;
 using SimBoost.Core;
 using SimBoost.Windows;
@@ -29,7 +28,7 @@ public partial class MainWindow
         RestoreAll("Ripristino dopo una chiusura imprevista.");
         if (_configWarning is not null) AddLog([_configWarning]);
         Try(() => AutoStartBox.IsChecked = AutoStart.Enabled);
-        Tabs.SelectedItem = _config.FirstRunDone ? SessionTab : GuideTab;
+        Go(_config.FirstRunDone ? SessionTab : GuideTab);
         if (!inTray) Show();
         ShowOptions();
         LoadTutorials();
@@ -81,11 +80,31 @@ public partial class MainWindow
         ShowOptions();
     }
 
+    private void Simulation_Click(object sender, RoutedEventArgs e)
+    {
+        if (_config.RealMode) Switch_Click(sender, e);
+        ShowSwitch();
+    }
+
+    // Se l'avviso viene rifiutato, il selettore torna dov'era.
+    private void Live_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_config.RealMode) Switch_Click(sender, e);
+        ShowSwitch();
+    }
+
+    private void TryRestore_Click(object sender, RoutedEventArgs e)
+    {
+        StartDemo_Click(sender, e);
+        Go(LogTab);
+    }
+
     private void ShowSwitch()
     {
-        SwitchButton.Content = _config.RealMode ? "ACCESA: modifica davvero il PC" : "SIMULAZIONE: non modifica nulla";
-        SwitchButton.Background = _config.RealMode ? Brushes.SeaGreen : Brushes.DimGray;
+        SwitchButton.Content = _config.RealMode ? "Torna in simulazione" : "Attiva le modifiche";
         ModeText.Text = _config.RealMode ? "Modifiche vere attive." : "Simulazione: non modifica nulla.";
+        (_config.RealMode ? LiveRadio : SimulationRadio).IsChecked = true;
+        ShowLights();
     }
 
     private void AutoStart_Click(object sender, RoutedEventArgs e)
@@ -127,7 +146,7 @@ public partial class MainWindow
     {
         _config.FirstRunDone = true;
         Try(() => ConfigStore.Save(_config, ConfigStore.DefaultPath));
-        Tabs.SelectedItem = SessionTab;
+        Go(SessionTab);
     }
 
     private void Checklist_Click(object sender, RoutedEventArgs e) => Links.Start(new ProcessStartInfo(
