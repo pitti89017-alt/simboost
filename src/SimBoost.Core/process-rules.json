@@ -1,6 +1,9 @@
 {
   "untouchable": [
-    "audiodg.exe", "MsMpEng.exe", "NisSrv.exe", "SecurityHealthService.exe",
+    "SimBoost.exe",
+    "System", "Registry", "Secure System", "Memory Compression",
+    "csrss.exe", "smss.exe", "wininit.exe", "winlogon.exe", "services.exe", "lsass.exe", "LsaIso.exe", "dwm.exe", "fontdrvhost.exe",
+    "audiodg.exe", "MsMpEng.exe", "MpDefenderCoreService.exe", "NisSrv.exe", "SecurityHealthService.exe",
     "EasyAntiCheat.exe", "EasyAntiCheat_EOS.exe", "BEService.exe", "BEService_x64.exe",
     "EAAntiCheat.GameService.exe", "vgc.exe",
     "steam.exe", "steamwebhelper.exe", "steamservice.exe", "EADesktop.exe", "EABackgroundService.exe",

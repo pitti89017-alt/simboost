@@ -18,6 +18,22 @@ public class ProcessTests
         Assert.Equal(Category.Untouchable, Of(Proc.NoPath(4, "EasyAntiCheat.exe")));
     }
 
+    // Trovati nella prova su Windows: senza percorso leggibile.
+    [Theory]
+    [InlineData("System")]
+    [InlineData("Registry")]
+    [InlineData("Secure System")]
+    [InlineData("csrss.exe")]
+    [InlineData("smss.exe")]
+    [InlineData("wininit.exe")]
+    [InlineData("services.exe")]
+    [InlineData("LsaIso.exe")]
+    [InlineData("lsass.exe")]
+    [InlineData("MpDefenderCoreService.exe")]
+    [InlineData("SimBoost.exe")]
+    public void Protected_system_processes_without_a_path_are_untouchable(string name) =>
+        Assert.Equal(Category.Untouchable, Of(Proc.NoPath(1, name)));
+
     [Fact]
     public void Browser_is_slowed_only_with_a_matching_publisher()
     {
