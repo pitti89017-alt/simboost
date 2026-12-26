@@ -7,6 +7,7 @@
 - Fase 5: controllo delle attività di Windows, diagnosi, schede Diagnosi e Tutorial, resoconto di fine sessione, schermo acceso durante il gioco.
 
 - Fase 7: installer senza amministratore, tray, avvio con Windows, interruttore grande, profili per gioco, esporta/importa, guida al primo avvio, report con registro e misure, checklist manuale.
+- Nuova grafica (versione 1.1.0): menu in alto, Partenza con la pista e i semafori, pagina Misura con grafico. L'aggiornamento automatico non è stato fatto: aspetta un sì.
 - Fase 6: scheda Misurazione con PresentMon 2.6.1, confronto A B B A A B, Ctrl+Alt+M.
 
 ## Testato in simulazione
@@ -18,6 +19,8 @@
 - Priorità, EcoQoS, piano energetico, sospensione USB, figlio ereditato, ripristino alla chiusura del gioco e dopo l'uccisione dell'app (`tests/windows-live.ps1`).
 
 ## Non testato
+- Grafica: controllata solo sulle immagini della macchina di GitHub, in simulazione e con prove di esempio. Mai viste in movimento le animazioni, lo stato "Attivo", i menu aperti, lo schermo ingrandito (125%, 150%) e un PC vero.
+- A riposo dopo la nuova grafica: 34 MB solo icona e 53 MB con la finestra aperta (working set privato, macchina di GitHub).
 - Permessi da utente normale: la macchina di GitHub gira da amministratore. Piano energetico e sospensione USB potrebbero essere rifiutati sul PC vero (l'app lo scrive nel registro).
 - Giochi veri, anti-cheat, volante, pedali, VR.
 - Windows 10 e 11 veri, portatile e batteria, Modern Standby, GPU da gioco, CPU ibrida.
