@@ -30,11 +30,16 @@ jobs:
         run: |
           $p = Start-Process out/SimBoost.exe -ArgumentList '--screenshot', "$pwd/shots" -PassThru
           if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "Immagini non pronte in tempo" }
+          "uscita: $($p.ExitCode)"
+          Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='.NET Runtime'} -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { $_.Message }
           Get-ChildItem shots/*.png | ForEach-Object { "IMG $($_.Name) $([Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName)))" }
       - uses: actions/upload-artifact@v7
         with:
           name: immagini
           path: shots/
+      - name: Le quattro schede si aprono
+        shell: pwsh
+        run: if ((Get-ChildItem shots/*.png).Count -ne 4) { throw "Una scheda della finestra non si apre" }
       - uses: actions/upload-artifact@v7
         with:
           name: SimBoost-win-x64
