@@ -1,0 +1,77 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test tests/SimBoost.Core.Tests
+      - run: dotnet publish src/SimBoost.App -c Release -r win-x64 --self-contained -warnaserror -o out
+      - name: PresentMon di Intel, con licenza
+        shell: pwsh
+        run: |
+          $base = 'https://github.com/GameTechDev/PresentMon'
+          Invoke-WebRequest "$base/releases/download/v2.6.1/PresentMon-2.6.1-x64.exe" -OutFile out/PresentMon.exe
+          $hash = (Get-FileHash out/PresentMon.exe -Algorithm SHA256).Hash
+          if ($hash -ne '809C339627136CB618B1C702A330045614D90BED42A9A4C74F0D817D8142845A') { throw "PresentMon diverso: $hash" }
+          Invoke-WebRequest "https://raw.githubusercontent.com/GameTechDev/PresentMon/v2.6.1/LICENSE.txt" -OutFile out/PresentMon-LICENSE.txt
+      - name: Prova in sola lettura sulla macchina di GitHub
+        shell: pwsh
+        run: |
+          $p = Start-Process out/SimBoost.exe -ArgumentList '--report', "$pwd/report.txt" -PassThru
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "SimBoost non ha finito in tempo" }
+          Get-Content report.txt
+          if ($p.ExitCode -ne 0) { throw "Report non riuscito" }
+      - name: Prova del ripristino
+        shell: pwsh
+        run: ./tests/windows-restore.ps1
+      - name: Prova delle modifiche vere (macchina usa e getta)
+        shell: pwsh
+        run: ./tests/windows-live.ps1
+      - name: Cattura vera con PresentMon
+        shell: pwsh
+        run: ./tests/windows-measure.ps1
+      - name: Immagini della finestra
+        shell: pwsh
+        run: |
+          $p = Start-Process out/SimBoost.exe -ArgumentList '--screenshot', "$pwd/shots" -PassThru
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "Immagini non pronte in tempo" }
+          if ($p.ExitCode -ne 0) { throw "Immagini non riuscite: $($p.ExitCode)" }
+          # Righe corte: il lettore del registro perde quelle troppo lunghe.
+          Get-ChildItem shots/*.png | ForEach-Object {
+            $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))
+            for ($i = 0; $i -lt $b.Length; $i += 4000) { "IMG $($_.Name) $($b.Substring($i, [Math]::Min(4000, $b.Length - $i)))" }
+          }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: immagini
+          path: shots/
+      - name: Tutte le schede si aprono
+        shell: pwsh
+        run: if ((Get-ChildItem shots/*.png).Count -ne 9) { throw "Una scheda della finestra non si apre" }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SimBoost-win-x64
+          path: out/
+      - name: Crea l'installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; if ($LASTEXITCODE -ne 0) { throw "Inno Setup non installato" } }
+          & $iscc installer\SimBoost.iss
+          if ($LASTEXITCODE -ne 0) { throw "Installer non creato" }
+      - name: Installa, usa e disinstalla
+        shell: pwsh
+        run: ./tests/windows-install.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SimBoost-Setup
+          path: setup/SimBoost-Setup.exe

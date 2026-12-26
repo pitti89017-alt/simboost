@@ -1,0 +1,35 @@
+{
+  "untouchable": [
+    "SimBoost.exe", "PresentMon.exe",
+    "System", "Registry", "Secure System", "Memory Compression",
+    "csrss.exe", "smss.exe", "wininit.exe", "winlogon.exe", "services.exe", "lsass.exe", "LsaIso.exe", "dwm.exe", "fontdrvhost.exe",
+    "audiodg.exe", "MsMpEng.exe", "MpDefenderCoreService.exe", "NisSrv.exe", "SecurityHealthService.exe",
+    "EasyAntiCheat.exe", "EasyAntiCheat_EOS.exe", "BEService.exe", "BEService_x64.exe",
+    "EAAntiCheat.GameService.exe", "vgc.exe",
+    "steam.exe", "steamwebhelper.exe", "steamservice.exe", "EADesktop.exe", "EABackgroundService.exe",
+    "iRacingUI.exe", "iRacingService64.exe", "SimHubWPF.exe", "CrewChiefV4.exe",
+    "Trading Paints.exe", "Content Manager.exe",
+    "vrserver.exe", "vrmonitor.exe", "vrcompositor.exe", "OVRServer_x64.exe", "VirtualDesktop.Streamer.exe",
+    "nvcontainer.exe", "RadeonSoftware.exe", "AMDRSServ.exe"
+  ],
+  "slow": [
+    { "exe": "chrome.exe", "publisher": "Google", "kind": "browser" },
+    { "exe": "msedge.exe", "publisher": "Microsoft", "kind": "browser" },
+    { "exe": "firefox.exe", "publisher": "Mozilla", "kind": "browser" },
+    { "exe": "brave.exe", "publisher": "Brave", "kind": "browser" },
+    { "exe": "opera.exe", "publisher": "Opera", "kind": "browser" },
+    { "exe": "OneDrive.exe", "publisher": "Microsoft", "kind": "sincronizzazione cloud" },
+    { "exe": "Dropbox.exe", "publisher": "Dropbox", "kind": "sincronizzazione cloud" },
+    { "exe": "GoogleDriveFS.exe", "publisher": "Google", "kind": "sincronizzazione cloud" },
+    { "exe": "GoogleUpdate.exe", "publisher": "Google", "kind": "programma di aggiornamento" },
+    { "exe": "MicrosoftEdgeUpdate.exe", "publisher": "Microsoft", "kind": "programma di aggiornamento" },
+    { "exe": "AdobeARM.exe", "publisher": "Adobe", "kind": "programma di aggiornamento" },
+    { "exe": "EpicGamesLauncher.exe", "publisher": "Epic Games", "kind": "launcher" },
+    { "exe": "upc.exe", "publisher": "Ubisoft", "kind": "launcher" },
+    { "exe": "GalaxyClient.exe", "publisher": "GOG", "kind": "launcher" },
+    { "exe": "Battle.net.exe", "publisher": "Blizzard", "kind": "launcher" },
+    { "exe": "olk.exe", "publisher": "Microsoft", "kind": "posta" },
+    { "exe": "OUTLOOK.EXE", "publisher": "Microsoft", "kind": "posta" },
+    { "exe": "thunderbird.exe", "publisher": "Mozilla", "kind": "posta" }
+  ]
+}
