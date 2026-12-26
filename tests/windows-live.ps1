@@ -4,7 +4,7 @@ if (-not $env:CI) { throw "Questo script gira solo nelle prove automatiche." }
 $exe = Join-Path $PWD 'out/SimBoost.exe'
 $data = Join-Path $env:APPDATA 'SimBoost'
 $root = Join-Path $env:RUNNER_TEMP 'simboost-prova'
-$balanced = '381b4222-f694-41f0-9685-ff5b260df2e4'
+$balanced = '381b4222-f694-41f0-9685-ff5bb260df2e'
 $high = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'
 $runOnce = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'
 
@@ -12,6 +12,9 @@ function Assert($condition, $message) { if (-not $condition) { Get-Content "$dat
 function Wait-For($condition, $seconds) { for ($i = 0; $i -lt $seconds * 2; $i++) { if (& $condition) { return $true }; Start-Sleep -Milliseconds 500 }; return $false }
 function Priority($p) { $p.Refresh(); "$($p.PriorityClass)" }
 function Plan { if ((powercfg /getactivescheme) -match '[0-9a-f]{8}-[0-9a-f-]{27}') { $Matches[0] } }
+
+# La macchina di GitHub avvia i passi a priorità ridotta: i processi finti devono nascere Normal.
+(Get-Process -Id $PID).PriorityClass = 'Normal'
 
 # Copie di powershell.exe fanno da gioco e da programma in background.
 New-Item -ItemType Directory -Force "$root\Sim", "$root\bg", $data | Out-Null
@@ -22,6 +25,7 @@ Copy-Item $shell "$root\bg\bg.exe"
    executables = @{ "$root\Sim".ToLowerInvariant() = "$root\Sim\sim.exe" }
    categoryChoices = @{ "$root\bg\bg.exe" = 'Slow' } } | ConvertTo-Json -Depth 5 | Set-Content "$data\config.json"
 powercfg /setactive $balanced
+if ($LASTEXITCODE -ne 0) { throw "Non riesco a impostare il piano Bilanciato" }
 
 # Il programma in background avvia un figlio quando trova il file segnale.
 $child = "while (-not (Test-Path '$root\go')) { Start-Sleep -Milliseconds 300 }; " +
@@ -35,8 +39,6 @@ $app.Refresh(); $before = $app.TotalProcessorTime
 Start-Sleep 60
 $app.Refresh()
 "MISURA a riposo: CPU {0:N2}% di un core, RAM {1:N0} MB (working set), {2:N0} MB privati" -f (($app.TotalProcessorTime - $before).TotalSeconds / 60 * 100), ($app.WorkingSet64 / 1MB), ($app.PrivateMemorySize64 / 1MB)
-"MISURA prima del gioco: priorità $(Priority $bg), piano $(Plan)"; powercfg /list
-if (Test-Path "$data\journal.json") { Get-Content "$data\journal.json" -Raw }
 Assert ((Priority $bg) -eq 'Normal' -and (Plan) -eq $balanced) "senza gioco non cambia nulla"
 
 $game = Start-Process "$root\Sim\sim.exe" -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 600' -PassThru -WindowStyle Hidden
