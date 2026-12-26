@@ -42,7 +42,15 @@ Assert (Wait-For { $first.Refresh(); $first.MainWindowHandle -ne 0 } 15) "il sec
 Assert ((Running).Count -eq 1) "una sola copia"
 Measure-Idle 'finestra aperta'
 $p = Start-Process $exe -ArgumentList '--quit' -PassThru -Wait
-Assert ($p.ExitCode -eq 0 -and (Running).Count -eq 0) "--quit chiude l'app"
+Assert ($p.ExitCode -eq 0 -and (Running).Count -eq 0) "--quit chiude l'app (codice $($p.ExitCode), processi rimasti $((Running).Count))"
+# Ripetuto: quando --quit torna, l'app deve essere già uscita del tutto (l'installer ne sostituisce i file).
+foreach ($i in 1..10) {
+  Start-Process $exe -ArgumentList '--tray'
+  Start-Sleep 4
+  $p = Start-Process $exe -ArgumentList '--quit' -PassThru -Wait
+  $left = (Running).Count
+  Assert ($p.ExitCode -eq 0 -and $left -eq 0) "chiusura $i di 10 (codice $($p.ExitCode), processi rimasti $left)"
+}
 
 # Disinstallazione a sessione aperta, con l'avvio automatico acceso.
 New-Item -ItemType Directory -Force "$root\Sim", "$root\bg", $data | Out-Null
