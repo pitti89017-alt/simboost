@@ -8,9 +8,10 @@
 - Regole, journal, ripristino, sessione di gioco, batteria, piano mancante (`tests/`).
 
 ## Testato davvero (solo macchina virtuale Windows Server di GitHub, processi finti)
-- Priorità, EcoQoS, piano energetico, figlio ereditato, ripristino alla chiusura del gioco e dopo l'uccisione dell'app (`tests/windows-live.ps1`).
+- Priorità, EcoQoS, piano energetico, sospensione USB, figlio ereditato, ripristino alla chiusura del gioco e dopo l'uccisione dell'app (`tests/windows-live.ps1`).
 
 ## Non testato
+- Permessi da utente normale: la macchina di GitHub gira da amministratore. Piano energetico e sospensione USB potrebbero essere rifiutati sul PC vero (l'app lo scrive nel registro).
 - Giochi veri, anti-cheat, volante, pedali, VR.
 - Windows 10 e 11 veri, portatile e batteria, Modern Standby, GPU da gioco, CPU ibrida.
 - Riavvio vero del PC, pulsanti, Ctrl+Alt+R, menu delle categorie.
