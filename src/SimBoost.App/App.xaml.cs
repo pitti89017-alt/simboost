@@ -39,11 +39,20 @@ public partial class App : Application
             return;
         }
 
+        // --quit: chiede all'app aperta di ripristinare e uscire (installer e disinstallazione).
+        if (e.Args is ["--quit"])
+        {
+            Shutdown(Quit() ? 0 : 1);
+            return;
+        }
+
         // Una sola copia alla volta, così due processi non scrivono lo stesso journal.
         _single = new Mutex(true, @"Local\SimBoost", out var first);
+        // All'accesso --restore può essere ancora al lavoro: l'avvio automatico lo aspetta.
+        if (!first && e.Args is ["--tray"]) first = Acquire(_single, TimeSpan.FromSeconds(60));
         if (!first)
         {
-            if (e.Args is not ["--restore"]) MessageBox.Show("SimBoost è già aperto.", "SimBoost");
+            if (e.Args is not (["--restore"] or ["--tray"])) Signal(ShowSignal);
             Shutdown(0);
             return;
         }
@@ -69,11 +78,54 @@ public partial class App : Application
         }
 
         var window = new global::SimBoost.App.MainWindow();
-        window.Show();
+        MainWindow = window;
+        Listen(ShowSignal, window.Reveal);
+        Listen(QuitSignal, window.Close);
+        DispatcherUnhandledException += (_, error) =>
+        {
+            window.Stop("Errore imprevisto: ripristino. " + error.Exception.Message);
+            MessageBox.Show("SimBoost si è fermato per un errore e ha ripristinato le modifiche:\n" + error.Exception.Message, "SimBoost");
+        };
         if (e.Args is ["--screenshot", var folder])
         {
+            window.Start(inTray: false);
             await window.ScreenshotsAsync(folder);
             window.Close();
+        }
+        else window.Start(inTray: e.Args is ["--tray"]);
+    }
+
+    private const string ShowSignal = @"Local\SimBoost.apri", QuitSignal = @"Local\SimBoost.esci";
+    private readonly List<EventWaitHandle> _signals = [];
+
+    private void Listen(string name, Action action)
+    {
+        var signal = new EventWaitHandle(false, EventResetMode.AutoReset, name);
+        _signals.Add(signal);
+        ThreadPool.RegisterWaitForSingleObject(signal, (_, _) => Dispatcher.BeginInvoke(action), null, Timeout.Infinite, false);
+    }
+
+    private static bool Signal(string name)
+    {
+        if (!EventWaitHandle.TryOpenExisting(name, out var signal)) return false;
+        using (signal) return signal.Set();
+    }
+
+    private static bool Acquire(Mutex mutex, TimeSpan wait)
+    {
+        try { return mutex.WaitOne(wait); }
+        catch (AbandonedMutexException) { return true; }
+    }
+
+    private static bool Quit()
+    {
+        if (!Mutex.TryOpenExisting(@"Local\SimBoost", out var running)) return true;
+        using (running)
+        {
+            Signal(QuitSignal);
+            if (!Acquire(running, TimeSpan.FromSeconds(30))) return false;
+            running.ReleaseMutex();
+            return true;
         }
     }
 

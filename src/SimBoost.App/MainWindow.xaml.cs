@@ -19,7 +19,7 @@ public partial class MainWindow : Window
         public override string ToString() => $"{Candidate.Game.Name}: {Candidate.Process.Path}";
     }
 
-    private readonly AppConfig _config;
+    private AppConfig _config;
     private readonly string? _configWarning;
     private sealed record ValueRow(string Name, string? Now, string? Original);
 
@@ -38,16 +38,6 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         (_config, _configWarning) = ConfigStore.Load(ConfigStore.DefaultPath);
-        Loaded += async (_, _) =>
-        {
-            // Voci rimaste nel journal: l'app è stata chiusa male.
-            RestoreAll("Ripristino dopo una chiusura imprevista.");
-            ShowOptions();
-            LoadTutorials();
-            LoadComparison();
-            await RefreshAsync();
-            await WatchAsync();
-        };
         Closing += (_, _) => Stop("Ripristino alla chiusura.");
     }
 
@@ -126,31 +116,31 @@ public partial class MainWindow : Window
 
     private void ShowOptions()
     {
-        RealModeBox.IsChecked = _config.RealMode;
-        SlowBox.IsChecked = _config.SlowBackground;
-        PlanBox.IsChecked = _config.PowerPlan;
-        UsbBox.IsChecked = _config.UsbSuspend;
-        GameBox.IsChecked = _config.GamePriority;
-        HighBox.IsChecked = _config.GamePriorityHigh;
+        var game = SelectedGame;
+        var shown = _config.For(game);
+        SlowBox.IsChecked = shown.SlowBackground;
+        PlanBox.IsChecked = shown.PowerPlan;
+        UsbBox.IsChecked = shown.UsbSuspend;
+        GameBox.IsChecked = shown.GamePriority;
+        HighBox.IsChecked = shown.GamePriorityHigh;
         AwakeBox.IsChecked = _config.KeepAwake;
-        ModeText.Text = _config.RealMode ? "Modifiche vere attive." : "Simulazione: non modifica nulla.";
+        AwakeBox.IsEnabled = game is null;
+        ProfileText.Text = game is null ? ""
+            : _config.Profiles.ContainsKey(game) ? "Questo gioco ha opzioni proprie." : "Usa le opzioni generali: cambiane una per dargli le sue.";
+        DropProfileButton.IsEnabled = game is not null && _config.Profiles.ContainsKey(game);
+        ShowSwitch();
     }
 
     private void Option_Click(object sender, RoutedEventArgs e)
     {
-        if (sender == RealModeBox && RealModeBox.IsChecked == true && MessageBox.Show(this,
-                "Durante il gioco SimBoost cambierà davvero priorità dei programmi e impostazioni di alimentazione, "
-                + "e le rimetterà com'erano alla chiusura. Hai già provato il ripristino con la sessione di prova?",
-                "SimBoost", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
-            RealModeBox.IsChecked = false;
-
-        _config.RealMode = RealModeBox.IsChecked == true;
-        _config.SlowBackground = SlowBox.IsChecked == true;
-        _config.PowerPlan = PlanBox.IsChecked == true;
-        _config.UsbSuspend = UsbBox.IsChecked == true;
-        _config.GamePriority = GameBox.IsChecked == true;
-        _config.GamePriorityHigh = HighBox.IsChecked == true;
-        _config.KeepAwake = AwakeBox.IsChecked == true;
+        var options = new GameProfile(SlowBox.IsChecked == true, PlanBox.IsChecked == true,
+            UsbBox.IsChecked == true, GameBox.IsChecked == true, HighBox.IsChecked == true);
+        if (SelectedGame is { } game) _config.Profiles[game] = options;
+        else
+        {
+            (_config.SlowBackground, _config.PowerPlan, _config.UsbSuspend, _config.GamePriority, _config.GamePriorityHigh) = options;
+            _config.KeepAwake = AwakeBox.IsChecked == true;
+        }
         ApplyChange();
         ShowOptions();
     }
@@ -279,6 +269,7 @@ public partial class MainWindow : Window
             ActivityList.ItemsSource = _scan.Activity.Select(f => new FindingView(f)).ToList();
             DiagnosisList.ItemsSource = _scan.Diagnosis.Select(f => new FindingView(f)).ToList();
             ShowTutorials();
+            ShowProfiles();
             ExportButton.IsEnabled = true;
             Status.Text = _configWarning ?? $"Letto alle {DateTime.Now:HH:mm:ss}.";
         }
@@ -295,7 +286,7 @@ public partial class MainWindow : Window
     {
         var dialog = new SaveFileDialog { FileName = "SimBoost-report.txt", Filter = "Testo|*.txt" };
         if (_scan is null || dialog.ShowDialog(this) != true) return;
-        Try(() => File.WriteAllText(dialog.FileName, ReportText(_scan)));
+        Try(() => File.WriteAllText(dialog.FileName, ExportText(_scan)));
     }
 
     private async void AddGame_Click(object sender, RoutedEventArgs e)

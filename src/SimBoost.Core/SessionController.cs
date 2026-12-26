@@ -8,6 +8,7 @@ public sealed class SessionController(
     private readonly HashSet<(SettingTarget, string)> _handled = [];
     private readonly HashSet<string> _said = [];
     private bool _paused, _real, _stopped;
+    private string? _game;
 
     public bool Active { get; private set; }
 
@@ -35,6 +36,8 @@ public sealed class SessionController(
                     && (config.ExecutableFor(c.Game) is not { } exe || WinPath.Same(exe, c.Process.Path!)))
                 .ToList();
             (GamePids, LastClasses) = (running.Select(r => r.Process.Pid).ToHashSet(), classes);
+            // Il profilo resta anche mentre il gioco si riavvia.
+            if (running.Count > 0) _game = running[0].Game.Name;
 
             switch (tracker.Tick(running.Count > 0, now))
             {
@@ -44,7 +47,7 @@ public sealed class SessionController(
                     lines.Add($"Gioco rilevato: {running[0].Game.Name}.");
                     break;
                 case SessionAction.End:
-                    (Active, _paused) = (false, false);
+                    (Active, _paused, _game) = (false, false, null);
                     Adopt(processes, classes);
                     lines.Add("Gioco chiuso.");
                     lines.AddRange(Summary(manager.RestoreAll()));
@@ -71,7 +74,7 @@ public sealed class SessionController(
                 }
             }
 
-            var plan = Planner.Build(processes, classes, running, config, state);
+            var plan = Planner.Build(processes, classes, running, config.For(_game), state);
             foreach (var note in plan.Notes) Say(lines, note);
             foreach (var change in plan.Changes)
             {

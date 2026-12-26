@@ -7,7 +7,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -56,8 +56,22 @@ jobs:
           path: shots/
       - name: Tutte le schede si aprono
         shell: pwsh
-        run: if ((Get-ChildItem shots/*.png).Count -ne 8) { throw "Una scheda della finestra non si apre" }
+        run: if ((Get-ChildItem shots/*.png).Count -ne 9) { throw "Una scheda della finestra non si apre" }
       - uses: actions/upload-artifact@v7
         with:
           name: SimBoost-win-x64
           path: out/
+      - name: Crea l'installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; if ($LASTEXITCODE -ne 0) { throw "Inno Setup non installato" } }
+          & $iscc installer\SimBoost.iss
+          if ($LASTEXITCODE -ne 0) { throw "Installer non creato" }
+      - name: Installa, usa e disinstalla
+        shell: pwsh
+        run: ./tests/windows-install.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SimBoost-Setup
+          path: setup/SimBoost-Setup.exe

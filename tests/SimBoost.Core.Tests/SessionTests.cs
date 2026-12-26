@@ -54,6 +54,18 @@ public sealed class SessionTests : IDisposable
     }
 
     [Fact]
+    public void A_profile_is_used_for_its_game_even_while_it_restarts()
+    {
+        _config.Profiles["Sim"] = new(SlowBackground: false, PowerPlan: false, UsbSuspend: false, GamePriority: false, GamePriorityHigh: false);
+        Alive(Game);
+        Alive(Chrome);
+        Tick(Game, Chrome);
+        _now = _now.AddSeconds(3);
+        Tick(Chrome);   // il gioco si sta riavviando: la sessione è ancora aperta
+        Assert.Equal("Normal", PriorityOf(Chrome));
+    }
+
+    [Fact]
     public void Simulation_lists_and_changes_nothing()
     {
         _config.RealMode = false;

@@ -27,6 +27,9 @@ public sealed class SessionTracker(TimeSpan grace)
 
 public static class RestoreCommand
 {
+    /// <summary>Avvio con Windows, solo icona.</summary>
+    public static string Tray(string executable) => $"\"{executable}\" --tray";
+
     public static string Build(string executable)
     {
         var command = $"\"{executable}\" --restore";

@@ -31,6 +31,8 @@ public sealed class LiveService
     private IReadOnlyList<ProcessInfo> _previous = [];
     private DateTime _previousAt;
     private long _network;
+    private readonly IdleGate _idle = new(TimeSpan.FromSeconds(30));
+    private IReadOnlyList<GameInstall>? _games;
 
     /// <summary>Resoconto dell'ultima sessione finita.</summary>
     public IReadOnlyList<string> LastSession { get; private set; } = [];
@@ -38,6 +40,13 @@ public sealed class LiveService
     public IReadOnlyList<string> Tick(IReadOnlyList<GameInstall> games, AppConfig config)
     {
         var now = DateTime.UtcNow;
+        if (!ReferenceEquals(games, _games))
+        {
+            _games = games;
+            _idle.Invalidate();
+        }
+        // Senza gioco la lettura completa costa: si fa solo se l'elenco dei processi è cambiato.
+        if (!_idle.ShouldScan(ProcessProbe.Ids(), Session.Active, now)) return [];
         var processes = ProcessProbe.Snapshot(_windows);
         var wasActive = Session.Active;
         List<string> lines = [.. Session.Tick(processes, games, config, Power.State, now)];
@@ -71,5 +80,9 @@ public sealed class LiveService
 
     public IReadOnlyList<string> RestoreNow() => RestoreService.Log(Session.RestoreNow());
     public IReadOnlyList<string> Stop() => RestoreService.Log(Session.Stop());
-    public IReadOnlyList<string> Reset() => RestoreService.Log(Session.Reset());
+    public IReadOnlyList<string> Reset()
+    {
+        _idle.Invalidate();
+        return RestoreService.Log(Session.Reset());
+    }
 }

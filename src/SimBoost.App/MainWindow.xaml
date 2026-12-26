@@ -11,19 +11,54 @@
         </StackPanel>
         <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="0,8,0,0" TextWrapping="Wrap"/>
         <TabControl x:Name="Tabs" Background="{StaticResource Panel}">
-            <TabItem Header="Sessione">
-                <StackPanel Margin="12">
-                    <TextBlock x:Name="SessionText" FontSize="20" Foreground="{StaticResource Text}" Margin="0,0,0,12"/>
-                    <CheckBox x:Name="RealModeBox" Content="Modifica davvero il PC (spenta = simulazione)" FontSize="15" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,0,0,12"/>
-                    <CheckBox x:Name="SlowBox" Content="Rallenta i programmi in background della categoria Rallenta" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,4"/>
-                    <CheckBox x:Name="PlanBox" Content="Piano energetico Prestazioni elevate (mai a batteria)" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,4"/>
-                    <CheckBox x:Name="UsbBox" Content="Disattiva la sospensione selettiva USB (volante e pedali)" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,4"/>
-                    <CheckBox x:Name="GameBox" Content="Priorità Above Normal al gioco (solo con eseguibile confermato)" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,4"/>
-                    <CheckBox x:Name="HighBox" Content="Usa High invece di Above Normal" Click="Option_Click" Foreground="{StaticResource Text}" Margin="20,4,0,4"/>
-                    <CheckBox x:Name="AwakeBox" Content="Tieni schermo e PC attivi durante il gioco" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,4"/>
-                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Text}" Margin="0,12,0,0"
-                               Text="I guadagni di solito sono piccoli e non ancora misurati. Accendi una funzione alla volta. Il registro è nella scheda Ripristino e registro."/>
-                </StackPanel>
+            <TabItem x:Name="GuideTab" Header="Guida">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12">
+                        <TextBlock Text="Primo avvio" FontSize="20" Foreground="{StaticResource Text}" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Text}" LineHeight="22">
+                            1. SimBoost parte in <Bold>simulazione</Bold>: scrive cosa farebbe e non cambia nulla.<LineBreak/>
+                            2. Scheda <Bold>Giochi</Bold>: controlla che i tuoi giochi ci siano. Con il gioco aperto, conferma il suo eseguibile.<LineBreak/>
+                            3. Scheda <Bold>Ripristino e registro</Bold>: avvia la sessione di prova, chiudi SimBoost, riaprilo e controlla che tutto sia tornato com'era.<LineBreak/>
+                            4. Scheda <Bold>Sessione</Bold>: solo dopo, premi il pulsante grande per le modifiche vere. Ctrl+Alt+R rimette tutto com'era.<LineBreak/>
+                            5. Scheda <Bold>Misurazione</Bold>: tieni acceso solo ciò che dà una differenza misurabile.<LineBreak/>
+                            <LineBreak/>
+                            I guadagni di solito sono piccoli. SimBoost non usa internet e non invia nulla.<LineBreak/>
+                            L'app non è firmata: se Windows mostra "Windows ha protetto il PC" (SmartScreen), premi "Ulteriori informazioni" e poi "Esegui comunque", solo se il file viene da chi ti fidi.
+                        </TextBlock>
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Content="Ho capito, inizia" Click="GuideDone_Click"/>
+                            <Button Content="Apri la checklist delle prove" Click="Checklist_Click"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="SessionTab" Header="Sessione">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12">
+                        <TextBlock x:Name="SessionText" FontSize="20" Foreground="{StaticResource Text}" Margin="0,0,0,8"/>
+                        <Button x:Name="SwitchButton" Click="Switch_Click" FontSize="18" Padding="24,12" HorizontalAlignment="Left" Margin="0,0,0,12"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <TextBlock Text="Opzioni per" Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="ProfileBox" Width="260" SelectionChanged="Profile_Changed" Margin="0,0,8,0"/>
+                            <Button x:Name="DropProfileButton" Content="Torna alle opzioni generali" Click="DropProfile_Click" IsEnabled="False"/>
+                        </StackPanel>
+                        <TextBlock x:Name="ProfileText" Foreground="{StaticResource Text}" Margin="0,0,0,4"/>
+                        <CheckBox x:Name="SlowBox" Content="Rallenta i programmi in background della categoria Rallenta" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,3"/>
+                        <CheckBox x:Name="PlanBox" Content="Piano energetico Prestazioni elevate (mai a batteria)" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,3"/>
+                        <CheckBox x:Name="UsbBox" Content="Disattiva la sospensione selettiva USB (volante e pedali)" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,3"/>
+                        <CheckBox x:Name="GameBox" Content="Priorità Above Normal al gioco (solo con eseguibile confermato)" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,3"/>
+                        <CheckBox x:Name="HighBox" Content="Usa High invece di Above Normal" Click="Option_Click" Foreground="{StaticResource Text}" Margin="20,3,0,3"/>
+                        <CheckBox x:Name="AwakeBox" Content="Tieni schermo e PC attivi durante il gioco" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,3"/>
+                        <Separator Margin="0,10"/>
+                        <CheckBox x:Name="AutoStartBox" Content="Avvia SimBoost con Windows (solo icona vicino all'orologio)" Click="AutoStart_Click" Foreground="{StaticResource Text}" Margin="0,3"/>
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button Content="Esporta configurazione" Click="ExportConfig_Click"/>
+                            <Button Content="Importa configurazione" Click="ImportConfig_Click"/>
+                        </WrapPanel>
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Text}" Margin="0,10,0,0"
+                                   Text="I guadagni di solito sono piccoli. Accendi una funzione alla volta. Riducendo la finestra a icona resta solo l'icona vicino all'orologio; chiudendola SimBoost esce e ripristina."/>
+                    </StackPanel>
+                </ScrollViewer>
             </TabItem>
             <TabItem Header="Diagnosi">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">

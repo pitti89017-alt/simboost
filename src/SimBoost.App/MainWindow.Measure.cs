@@ -37,9 +37,13 @@ public partial class MainWindow
         AtomicFile.Write(Path.Combine(MeasureFolder, "confronto.json"), _comparison.ToJson()));
 
     // Ciò che SimBoost sta facendo durante la prova: se cambia dentro un lato, il confronto lo segnala.
-    private string Setup() => _config.RealMode
-        ? $"vere;rallenta={_config.SlowBackground};piano={_config.PowerPlan};usb={_config.UsbSuspend};priorità={_config.GamePriority}/{_config.GamePriorityHigh}"
-        : "simulazione";
+    private string Setup()
+    {
+        var used = _config.For(_scan?.Running is [var running, ..] ? running.Game.Name : null);
+        return used.RealMode
+            ? $"vere;rallenta={used.SlowBackground};piano={used.PowerPlan};usb={used.UsbSuspend};priorità={used.GamePriority}/{used.GamePriorityHigh}"
+            : "simulazione";
+    }
 
     private async void Measure_Click(object? sender, RoutedEventArgs? e)
     {

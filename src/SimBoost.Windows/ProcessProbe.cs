@@ -27,4 +27,18 @@ public static class ProcessProbe
         })
         // PID 0 è il processo inattivo: non è un programma.
         .Where(p => p.Pid != 0).ToList();
+
+    /// <summary>Solo i numeri dei processi: non apre nessun handle.</summary>
+    public static int[] Ids()
+    {
+        for (var size = 1024; ; size *= 2)
+        {
+            var ids = new int[size];
+            if (!EnumProcesses(ids, size * sizeof(int), out var written)) return [];
+            if (written < size * sizeof(int)) return ids[..(written / sizeof(int))];
+        }
+    }
+
+    [System.Runtime.InteropServices.DllImport("psapi.dll")]
+    private static extern bool EnumProcesses([System.Runtime.InteropServices.Out] int[] ids, int bytes, out int written);
 }
