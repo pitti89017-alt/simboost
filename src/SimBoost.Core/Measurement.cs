@@ -8,7 +8,7 @@ public sealed record Metrics(
     int Frames, double AverageFps, double Low1Fps, double Low01Fps, double FrameTimeMs,
     double? GpuBusyMs, double? DisplayLatencyMs, double? InputLatencyMs);
 
-public sealed record Run(char Side, Metrics Metrics, DateTime When, string Setup);
+public sealed record Run(char Side, Metrics Metrics, DateTime When, string Setup, string? Csv = null);
 
 public enum Verdict { TooFew, NotProven, Better, Worse, Different }
 
@@ -23,29 +23,11 @@ public static class FrameCsv
 
     public static Metrics? Analyze(string csv)
     {
-        var lines = csv.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (lines.Length < 2) return null;
-        var header = lines[0].Split(',');
-        int Column(params string[] names) => Array.FindIndex(header,
-            h => names.Contains(h.Trim('"', '\uFEFF'), StringComparer.OrdinalIgnoreCase));
-
-        var frame = Column("MsBetweenPresents", "FrameTime");
-        if (frame < 0) return null;
-        var chain = Column("SwapChainAddress");
+        if (Read(csv) is not var (header, rows, frame)) return null;
+        int Column(params string[] names) => Find(header, names);
         var gpu = Column("MsGPUBusy", "GPUBusy");
         var display = Column("DisplayLatency", "MsUntilDisplayed");
         var input = Column("MsAllInputToPhotonLatency", "AllInputToPhotonLatency");
-
-        static double? Value(string[] cells, int column) =>
-            column >= 0 && double.TryParse(cells[column], NumberStyles.Float, CultureInfo.InvariantCulture, out var v)
-            && double.IsFinite(v) ? v : null;
-
-        // Un gioco può avere più superfici (menu, overlay): conta quella con più fotogrammi.
-        var rows = lines.Skip(1).Select(l => l.Split(','))
-            .Where(c => c.Length == header.Length && Value(c, frame) > 0)
-            .GroupBy(c => chain >= 0 ? c[chain] : "")
-            .MaxBy(g => g.Count())?.ToList();
-        if (rows is null) return null;
 
         var times = rows.Select(c => Value(c, frame)!.Value).OrderDescending().ToList();
         double Low(double share) => 1000 / times.Take(Math.Max(1, (int)Math.Ceiling(times.Count * share - 1e-9))).Average();
@@ -53,6 +35,40 @@ public static class FrameCsv
 
         return new(times.Count, 1000 * times.Count / times.Sum(), Low(0.01), Low(0.001), times.Average(),
             Mean(gpu), Mean(display), Mean(input));
+    }
+
+    /// <summary>Frametime nell'ordine di gioco, ridotti per il grafico: di ogni gruppo resta il più lento.</summary>
+    public static IReadOnlyList<double> Series(string csv, int points)
+    {
+        if (Read(csv) is not var (_, rows, frame)) return [];
+        var times = rows.Select(c => Value(c, frame)!.Value).ToArray();
+        if (times.Length <= points) return times;
+        return Enumerable.Range(0, points)
+            .Select(i => times[(i * times.Length / points)..((i + 1) * times.Length / points)].Max()).ToArray();
+    }
+
+    private static int Find(string[] header, params string[] names) => Array.FindIndex(header,
+        h => names.Contains(h.Trim('"', '\uFEFF'), StringComparer.OrdinalIgnoreCase));
+
+    private static double? Value(string[] cells, int column) =>
+        column >= 0 && double.TryParse(cells[column], NumberStyles.Float, CultureInfo.InvariantCulture, out var v)
+        && double.IsFinite(v) ? v : null;
+
+    private static (string[] Header, List<string[]> Rows, int Frame)? Read(string csv)
+    {
+        var lines = csv.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (lines.Length < 2) return null;
+        var header = lines[0].Split(',');
+        var frame = Find(header, "MsBetweenPresents", "FrameTime");
+        if (frame < 0) return null;
+        var chain = Find(header, "SwapChainAddress");
+
+        // Un gioco può avere più superfici (menu, overlay): conta quella con più fotogrammi.
+        var rows = lines.Skip(1).Select(l => l.Split(','))
+            .Where(c => c.Length == header.Length && Value(c, frame) > 0)
+            .GroupBy(c => chain >= 0 ? c[chain] : "")
+            .MaxBy(g => g.Count())?.ToList();
+        return rows is null ? null : (header, rows, frame);
     }
 }
 
@@ -127,6 +143,21 @@ public sealed class Comparison
         }
         return higherIsBetter is not { } higher ? Verdict.Different
             : difference > 0 == higher ? Verdict.Better : Verdict.Worse;
+    }
+
+    /// <summary>Il risultato in una frase, dagli FPS e dal frametime.</summary>
+    public string Headline()
+    {
+        if (Runs.Count == 0) return "Nessuna prova ancora.";
+        var verdicts = Results().Take(4).Select(r => r.Verdict).ToList();
+        if (verdicts.Count == 0 || verdicts.Contains(Verdict.TooFew)) return "Servono altre prove.";
+        return (verdicts.Contains(Verdict.Better), verdicts.Contains(Verdict.Worse)) switch
+        {
+            (true, false) => "B va meglio di A.",
+            (false, true) => "B va peggio di A.",
+            (true, true) => "Risultato misto.",
+            _ => "Nessun miglioramento dimostrato.",
+        };
     }
 
     public IReadOnlyList<string> Warnings()

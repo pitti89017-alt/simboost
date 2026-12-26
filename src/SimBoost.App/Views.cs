@@ -13,12 +13,13 @@ public sealed record FindingView(Finding Finding)
     public string? Open => Finding.Open;
     public Visibility OpenVisibility => Open is null ? Visibility.Collapsed : Visibility.Visible;
     public string Mark => Label(Finding.Status);
-    public Brush Colour => Finding.Status switch
+    public string Symbol => Finding.Status switch { FindingStatus.Ok => "✓", FindingStatus.Warning => "!", _ => "•" };
+    public Brush Colour => (Brush)Application.Current.FindResource(Finding.Status switch
     {
-        FindingStatus.Ok => Brushes.LightGreen,
-        FindingStatus.Warning => Brushes.Orange,
-        _ => Brushes.LightGray,
-    };
+        FindingStatus.Ok => "Ok",
+        FindingStatus.Warning => "Warn",
+        _ => "Muted",
+    });
 
     public static string Label(FindingStatus status) => status switch
     {
@@ -38,6 +39,10 @@ public sealed record TutorialView(Tutorial Tutorial, bool Done)
     public Visibility OpenVisibility => Open is null ? Visibility.Collapsed : Visibility.Visible;
     public Visibility SourceVisibility => Source is null ? Visibility.Collapsed : Visibility.Visible;
 }
+
+public sealed record NumberView(string Name, string B, string A, string Note);
+
+public sealed record RunCell(string Side, string Label, Brush Colour, Brush Fill);
 
 public static class Links
 {

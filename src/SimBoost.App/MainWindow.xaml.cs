@@ -1,6 +1,7 @@
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -37,6 +38,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        WatchMotion();
         (_config, _configWarning) = ConfigStore.Load(ConfigStore.DefaultPath);
         Closing += (_, _) => Stop("Ripristino alla chiusura.");
     }
@@ -47,6 +49,7 @@ public partial class MainWindow : Window
         base.OnSourceInitialized(e);
         const uint alt = 1, control = 2, noRepeat = 0x4000;
         var handle = new WindowInteropHelper(this).Handle;
+        DarkTitleBar(handle);
         HwndSource.FromHwnd(handle)!.AddHook((nint window, int message, nint w, nint l, ref bool handled) =>
         {
             if (message == WmHotKey && w == HotKeyId)
@@ -103,13 +106,17 @@ public partial class MainWindow : Window
                 var games = _scan?.Games ?? [];
                 var config = AppConfig.FromJson(_config.ToJson());
                 AddLog(await Task.Run(() => _live.Tick(games, config)));
-                SessionText.Text = _live.Session.Active ? "Gioco in corso" : "In attesa di un gioco";
+                ShowSession(_live.Session.Active);
                 SessionReport.ItemsSource = _live.LastSession;
                 // Qui, sul thread della finestra: la richiesta vale per il thread che la fa.
                 AdviceProbe.KeepAwake(!_closed && _live.Session is { Active: true, Paused: false }
                     && _config is { RealMode: true, KeepAwake: true });
             }
-            catch (Exception error) { SessionText.Text = "Controllo non riuscito: " + error.Message; }
+            catch (Exception error)
+            {
+                SessionText.Text = "Controllo\nnon riuscito.";
+                HeroText.Text = error.Message;
+            }
             await Task.Delay(3000);
         }
     }
@@ -187,18 +194,31 @@ public partial class MainWindow : Window
     public async Task ScreenshotsAsync(string folder)
     {
         Directory.CreateDirectory(folder);
+        _still = true;
         while (_scan is null) await Task.Delay(500);
-        for (var i = 0; i < Tabs.Items.Count; i++)
+        TabItem[] pages = [.. Tabs.Items.Cast<TabItem>().SelectMany(t =>
+            t.Content is TabControl sub ? sub.Items.Cast<TabItem>() : [t])];
+        var number = 0;
+        foreach (var page in pages)
         {
-            Tabs.SelectedIndex = i;
-            await Task.Delay(700);
-            var image = new RenderTargetBitmap((int)ActualWidth, (int)ActualHeight, 96, 96, PixelFormats.Pbgra32);
-            image.Render(this);
-            var encoder = new PngBitmapEncoder();
-            encoder.Frames.Add(BitmapFrame.Create(image));
-            using var file = File.Create(Path.Combine(folder, $"scheda-{i + 1}.png"));
-            encoder.Save(file);
+            Go(page);
+            await SaveImageAsync(folder, ++number);
         }
+        // La Partenza anche alla misura minima: lì le sovrapposizioni si vedono.
+        (Width, Height) = (MinWidth, MinHeight);
+        Go(SessionTab);
+        await SaveImageAsync(folder, ++number);
+    }
+
+    private async Task SaveImageAsync(string folder, int number)
+    {
+        await Task.Delay(700);
+        var image = new RenderTargetBitmap((int)ActualWidth, (int)ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        image.Render((Visual)Content);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(image));
+        using var file = File.Create(Path.Combine(folder, $"scheda-{number:00}.png"));
+        encoder.Save(file);
     }
 
     public static string ReportText(ScanResult scan) => Report.Build(
@@ -234,7 +254,7 @@ public partial class MainWindow : Window
 
     private void Done_Click(object sender, RoutedEventArgs e)
     {
-        var box = (System.Windows.Controls.CheckBox)sender;
+        var box = (CheckBox)sender;
         var title = (string)box.Tag;
         _config.DoneTutorials.Remove(title);
         if (box.IsChecked == true) _config.DoneTutorials.Add(title);
@@ -268,6 +288,10 @@ public partial class MainWindow : Window
                 r.Process.Publisher, r.Classification.Reason)).ToList();
             ActivityList.ItemsSource = _scan.Activity.Select(f => new FindingView(f)).ToList();
             DiagnosisList.ItemsSource = _scan.Diagnosis.Select(f => new FindingView(f)).ToList();
+            CheckList.ItemsSource = _scan.Activity
+                .Concat(_scan.Diagnosis.Where(f => f.Status == FindingStatus.Warning))
+                .OrderByDescending(f => f.Status == FindingStatus.Warning).Take(5)
+                .Select(f => new FindingView(f)).ToList();
             ShowTutorials();
             ShowProfiles();
             ExportButton.IsEnabled = true;
