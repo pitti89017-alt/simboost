@@ -1,0 +1,28 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test tests/SimBoost.Core.Tests
+      - run: dotnet publish src/SimBoost.App -c Release -r win-x64 --self-contained -warnaserror -o out
+      - name: Prova in sola lettura sulla macchina di GitHub
+        shell: pwsh
+        run: |
+          $p = Start-Process out/SimBoost.exe -ArgumentList '--report', "$pwd/report.txt" -PassThru
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "SimBoost non ha finito in tempo" }
+          Get-Content report.txt
+          if ($p.ExitCode -ne 0) { throw "Report non riuscito" }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SimBoost-win-x64
+          path: out/
