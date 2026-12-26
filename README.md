@@ -2,7 +2,7 @@
 
 App desktop per Windows 10 e 11 che prepara il PC quando si avvia un simulatore di guida e rimette tutto com'era alla chiusura.
 
-**Stato:** fase 3 di 7. Legge hardware, giochi e processi e **non modifica le impostazioni del PC**; il ripristino si prova con impostazioni finte. Vedi [STATO.md](STATO.md).
+**Stato:** fase 4 di 7. Può ridurre la priorità dei programmi in background e cambiare il piano energetico durante il gioco. **Parte in simulazione**: non modifica nulla finché non lo accendi. Vedi [STATO.md](STATO.md).
 
 ## Provarla
 1. Su GitHub apri **Actions**, l'ultima esecuzione verde di **build**, e scarica **SimBoost-win-x64** (serve aver fatto l'accesso).
@@ -17,5 +17,12 @@ App desktop per Windows 10 e 11 che prepara il PC quando si avvia un simulatore 
 4. Ripeti, ma invece di riaprirlo riavvia il PC: al nuovo accesso il ripristino parte da solo.
 
 Si possono provare anche **Ripristina tutto** e **Ctrl+Alt+R**.
+
+## Provare le modifiche vere
+Fallo solo dopo aver provato il ripristino.
+1. Lascia la simulazione, avvia un gioco e guarda nel registro cosa farebbe.
+2. Scheda **Giochi**: con il gioco aperto premi **Aggiorna** e conferma l'eseguibile.
+3. Scheda **Sessione**: accendi **Modifica davvero il PC**, con SimBoost aperto avvia il gioco.
+4. In Gestione attività, scheda Dettagli, controlla la priorità; dopo aver chiuso il gioco deve tornare com'era (circa 15 secondi).
 
 Per toglierla: premi prima **Ripristina tutto**, cancella la cartella estratta e `%APPDATA%\SimBoost`.

@@ -21,9 +21,15 @@ New-Item -ItemType Directory -Force "$root\Sim", "$root\bg", $data | Out-Null
 $shell = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
 Copy-Item $shell "$root\Sim\sim.exe"
 Copy-Item $shell "$root\bg\bg.exe"
-@{ version = 1; realMode = $true; manualGames = @(@{ name = 'Sim'; installDir = "$root\Sim"; source = 'A mano' })
+@{ version = 1; realMode = $true; usbSuspend = $true; manualGames = @(@{ name = 'Sim'; installDir = "$root\Sim"; source = 'A mano' })
    executables = @{ "$root\Sim".ToLowerInvariant() = "$root\Sim\sim.exe" }
    categoryChoices = @{ "$root\bg\bg.exe" = 'Slow' } } | ConvertTo-Json -Depth 5 | Set-Content "$data\config.json"
+# Valore USB (corrente) del piano Prestazioni elevate, se questa macchina ha la voce.
+function Usb { $t = (powercfg /query $high 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226) -join "`n"
+    $v = [regex]::Matches($t, '0x[0-9a-fA-F]{8}'); if ($v.Count -ge 2) { [int]$v[$v.Count - 2].Value } else { 'assente' } }
+powercfg /setacvalueindex $high 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 1
+$usbBefore = Usb
+"MISURA USB prima: $usbBefore"
 powercfg /setactive $balanced
 if ($LASTEXITCODE -ne 0) { throw "Non riesco a impostare il piano Bilanciato" }
 
@@ -45,6 +51,7 @@ $game = Start-Process "$root\Sim\sim.exe" -ArgumentList '-NoProfile', '-Command'
 Assert (Wait-For { (Priority $bg) -eq 'BelowNormal' } 30) "programma in background rallentato"
 Assert (Wait-For { (Priority $game) -eq 'AboveNormal' } 15) "gioco in Above Normal"
 Assert (Wait-For { (Plan) -eq $high } 15) "piano Prestazioni elevate"
+if ($usbBefore -ne 'assente') { Assert (Wait-For { (Usb) -eq 0 } 15) "sospensione USB disattivata" }
 New-Item "$root\go" -ItemType File | Out-Null
 Assert (Wait-For { Test-Path "$root\child.txt" } 15) "figlio avviato"
 Start-Sleep 8
@@ -56,6 +63,7 @@ $journal = Get-Content "$data\journal.json" -Raw
 Stop-Process -Id $game.Id -Force
 Assert (Wait-For { (Priority $bg) -eq 'Normal' -and (Plan) -eq $balanced } 60) "ripristino alla chiusura del gioco"
 Assert ((Priority $kid) -eq 'Normal') "ripristinato anche il figlio"
+if ($usbBefore -ne 'assente') { Assert ((Usb) -eq $usbBefore) "sospensione USB ripristinata" }
 
 # App uccisa a metà sessione, poi il comando registrato per il prossimo accesso.
 $game = Start-Process "$root\Sim\sim.exe" -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 600' -PassThru -WindowStyle Hidden

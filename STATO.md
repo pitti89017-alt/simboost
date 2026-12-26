@@ -1,25 +1,24 @@
 # Stato
 
 ## Fatto
-- Fase 1: piano approvato (`docs/PIANO.md`).
-- Fase 2: rilevamento in sola lettura di hardware, giochi e processi.
-- Fase 3: journal atomico, ripristino, PID riusato, voce RunOnce, "Ripristina tutto", Ctrl+Alt+R, sessione di prova con impostazioni finte.
+- Fasi 1-3: piano, rilevamento, journal e ripristino.
+- Fase 4: priorità ed EcoQoS in background, priorità del gioco (solo eseguibile confermato), piano energetico, sospensione USB, figli che ereditano la priorità, categorie modificabili, ciclo ogni 3 secondi. Parte in simulazione.
 
 ## Testato in simulazione
-- Regole, hardware, processi, journal e ripristino, inizio e fine sessione (`tests/`).
+- Regole, journal, ripristino, sessione di gioco, batteria, piano mancante (`tests/`).
 
-## Testato davvero (solo macchina virtuale Windows Server di GitHub)
-- Lettura di hardware, processi e firme; apertura delle quattro schede.
-- Ripristino di valori finti: dal comando della voce RunOnce e alla riapertura dell'app.
+## Testato davvero (solo macchina virtuale Windows Server di GitHub, processi finti)
+- Priorità, EcoQoS, piano energetico, figlio ereditato, ripristino alla chiusura del gioco e dopo l'uccisione dell'app (`tests/windows-live.ps1`).
 
 ## Non testato
-- Accesso o riavvio reale che lancia la voce RunOnce; spegnimento di Windows.
-- Ripristino chiudendo la finestra, pulsanti, Ctrl+Alt+R.
-- Windows 10 e 11 veri, portatile, GPU NVIDIA o AMD, CPU ibrida, più monitor, ricerca dei giochi.
-- Testi degli editori nelle regole "Rallenta": confermato solo il formato "Microsoft Corporation".
-- Uso di memoria e CPU a riposo.
+- Giochi veri, anti-cheat, volante, pedali, VR.
+- Windows 10 e 11 veri, portatile e batteria, Modern Standby, GPU da gioco, CPU ibrida.
+- Riavvio vero del PC, pulsanti, Ctrl+Alt+R, menu delle categorie.
+- Effetto sulle prestazioni: nessuna misura, quindi nessun miglioramento dimostrato.
+
+## Da sistemare
+- RAM a riposo misurata: circa 126-128 MB di working set (52-54 MB privati), sopra i 100 MB richiesti. Fase 7.
+- CPU a riposo misurata: circa 0,7-1,2% di un core. Da ridurre (fase 7).
 
 ## Manca
-- Fasi 4-7.
-- Fase 4: modifiche vere (priorità, EcoQoS, piano energetico, sospensione USB) e ciclo di controllo dei giochi (`SessionTracker` esiste, non è ancora collegato).
-- Modifica a mano delle categorie dalla finestra.
+- Fasi 5-7.
