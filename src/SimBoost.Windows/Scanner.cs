@@ -5,7 +5,8 @@ namespace SimBoost.Windows;
 
 public sealed record ScanResult(
     HardwareProfile Hardware, IReadOnlyList<GameInstall> Games,
-    IReadOnlyList<GameCandidate> Running, IReadOnlyList<ProcessRow> Processes);
+    IReadOnlyList<GameCandidate> Running, IReadOnlyList<ProcessRow> Processes,
+    IReadOnlyList<Finding> Activity, IReadOnlyList<Finding> Diagnosis);
 
 [SupportedOSPlatform("windows")]
 public static class Scanner
@@ -27,6 +28,8 @@ public static class Scanner
             .Classify(processes);
         var rows = processes.Select(p => new ProcessRow(p, classes[p.Pid], usage.GetValueOrDefault(p.Pid)))
             .OrderByDescending(r => r.Usage?.CpuPercent ?? 0).ToList();
-        return new(hardware, games, GameProcessFinder.Find(processes, games), rows);
+        return new(hardware, games, GameProcessFinder.Find(processes, games), rows,
+            ActivityCheck.Run(AdviceProbe.Flags(), rows),
+            Diagnostics.Run(hardware, AdviceProbe.ChipsetVersion()));
     }
 }

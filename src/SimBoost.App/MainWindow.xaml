@@ -20,9 +20,49 @@
                     <CheckBox x:Name="UsbBox" Content="Disattiva la sospensione selettiva USB (volante e pedali)" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,4"/>
                     <CheckBox x:Name="GameBox" Content="Priorità Above Normal al gioco (solo con eseguibile confermato)" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,4"/>
                     <CheckBox x:Name="HighBox" Content="Usa High invece di Above Normal" Click="Option_Click" Foreground="{StaticResource Text}" Margin="20,4,0,4"/>
+                    <CheckBox x:Name="AwakeBox" Content="Tieni schermo e PC attivi durante il gioco" Click="Option_Click" Foreground="{StaticResource Text}" Margin="0,4"/>
                     <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Text}" Margin="0,12,0,0"
                                Text="I guadagni di solito sono piccoli e non ancora misurati. Accendi una funzione alla volta. Il registro è nella scheda Ripristino e registro."/>
                 </StackPanel>
+            </TabItem>
+            <TabItem Header="Diagnosi">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12">
+                        <TextBlock Text="Adesso, prima di giocare" FontSize="16" Foreground="{StaticResource Text}"/>
+                        <ItemsControl x:Name="ActivityList" ItemTemplate="{StaticResource FindingTemplate}"/>
+                        <TextBlock Text="Impostazioni" FontSize="16" Foreground="{StaticResource Text}" Margin="0,16,0,0"/>
+                        <ItemsControl x:Name="DiagnosisList" ItemTemplate="{StaticResource FindingTemplate}"/>
+                        <TextBlock Text="Ultima sessione" FontSize="16" Foreground="{StaticResource Text}" Margin="0,16,0,4"/>
+                        <ItemsControl x:Name="SessionReport" Foreground="{StaticResource Text}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Tutorial">
+                <DockPanel Margin="8">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <CheckBox x:Name="ShowAllBox" DockPanel.Dock="Right" Content="Mostra tutto" Click="Tutorial_Filter" Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                        <TextBlock DockPanel.Dock="Left" Text="Cerca" Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox x:Name="SearchBox" TextChanged="Tutorial_Filter" Padding="4"/>
+                    </DockPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="TutorialList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Expander Header="{Binding Header}" Foreground="{StaticResource Text}" Margin="0,2">
+                                        <StackPanel Margin="24,4,8,8">
+                                            <TextBlock Text="{Binding Body}" TextWrapping="Wrap" Foreground="{StaticResource Text}"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                                <Button Content="Apri impostazione" Tag="{Binding Open}" Click="Open_Click" Visibility="{Binding OpenVisibility}"/>
+                                                <Button Content="Apri la fonte" Tag="{Binding Source}" Click="Source_Click" Visibility="{Binding SourceVisibility}"/>
+                                                <CheckBox Content="Fatto" IsChecked="{Binding Done, Mode=OneWay}" Tag="{Binding Title}" Click="Done_Click" Foreground="{StaticResource Text}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Expander>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
             </TabItem>
             <TabItem Header="Hardware">
                 <TextBox x:Name="HardwareText" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"

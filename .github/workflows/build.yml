@@ -45,7 +45,7 @@ jobs:
           path: shots/
       - name: Tutte le schede si aprono
         shell: pwsh
-        run: if ((Get-ChildItem shots/*.png).Count -ne 5) { throw "Una scheda della finestra non si apre" }
+        run: if ((Get-ChildItem shots/*.png).Count -ne 7) { throw "Una scheda della finestra non si apre" }
       - uses: actions/upload-artifact@v7
         with:
           name: SimBoost-win-x64

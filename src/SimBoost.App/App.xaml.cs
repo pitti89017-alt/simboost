@@ -67,6 +67,8 @@ public partial class App : Application
         }
     }
 
+    private void Open_Click(object sender, RoutedEventArgs e) => Links.Open((sender as System.Windows.Controls.Button)?.Tag as string);
+
     // Spegnimento o disconnessione di Windows.
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
     {

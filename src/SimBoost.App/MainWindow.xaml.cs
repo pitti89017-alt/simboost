@@ -31,6 +31,7 @@ public partial class MainWindow : Window
     private readonly RestoreService _restore = new();
     private readonly LiveService _live = new();
     private bool _closed;
+    private IReadOnlyList<Tutorial> _tutorials = [];
     private ScanResult? _scan;
 
     public MainWindow()
@@ -42,6 +43,7 @@ public partial class MainWindow : Window
             // Voci rimaste nel journal: l'app è stata chiusa male.
             RestoreAll("Ripristino dopo una chiusura imprevista.");
             ShowOptions();
+            LoadTutorials();
             await RefreshAsync();
             await WatchAsync();
         };
@@ -74,6 +76,7 @@ public partial class MainWindow : Window
     public void Stop(string reason)
     {
         _closed = true;
+        AdviceProbe.KeepAwake(false);
         Restore(reason, _live.Stop);
     }
 
@@ -102,6 +105,10 @@ public partial class MainWindow : Window
                 var config = AppConfig.FromJson(_config.ToJson());
                 AddLog(await Task.Run(() => _live.Tick(games, config)));
                 SessionText.Text = _live.Session.Active ? "Gioco in corso" : "In attesa di un gioco";
+                SessionReport.ItemsSource = _live.LastSession;
+                // Qui, sul thread della finestra: la richiesta vale per il thread che la fa.
+                AdviceProbe.KeepAwake(!_closed && _live.Session is { Active: true, Paused: false }
+                    && _config is { RealMode: true, KeepAwake: true });
             }
             catch (Exception error) { SessionText.Text = "Controllo non riuscito: " + error.Message; }
             await Task.Delay(3000);
@@ -116,6 +123,7 @@ public partial class MainWindow : Window
         UsbBox.IsChecked = _config.UsbSuspend;
         GameBox.IsChecked = _config.GamePriority;
         HighBox.IsChecked = _config.GamePriorityHigh;
+        AwakeBox.IsChecked = _config.KeepAwake;
         ModeText.Text = _config.RealMode ? "Modifiche vere attive." : "Simulazione: non modifica nulla.";
     }
 
@@ -133,6 +141,7 @@ public partial class MainWindow : Window
         _config.UsbSuspend = UsbBox.IsChecked == true;
         _config.GamePriority = GameBox.IsChecked == true;
         _config.GamePriorityHigh = HighBox.IsChecked == true;
+        _config.KeepAwake = AwakeBox.IsChecked == true;
         ApplyChange();
         ShowOptions();
     }
@@ -194,7 +203,54 @@ public partial class MainWindow : Window
     }
 
     public static string ReportText(ScanResult scan) => Report.Build(
-        scan.Hardware, scan.Games, scan.Processes, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+            scan.Hardware, scan.Games, scan.Processes, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))
+        + "\nAttività e diagnosi:\n"
+        + string.Concat(scan.Activity.Concat(scan.Diagnosis).Select(f => $"- [{FindingView.Label(f.Status)}] {f.Title}: {f.Detail}\n"));
+
+    private void LoadTutorials()
+    {
+        var file = Path.Combine(AppContext.BaseDirectory, "Tutorial SimBoost.md");
+        try { _tutorials = Tutorials.Parse(File.ReadAllText(file)); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            AddLog([$"Tutorial non letti: {e.Message}"]);
+        }
+        ShowTutorials();
+    }
+
+    private void ShowTutorials()
+    {
+        var search = SearchBox.Text.Trim();
+        TutorialList.ItemsSource = _tutorials
+            .Where(t => ShowAllBox.IsChecked == true || _scan is null || Tutorials.Applies(t, _scan.Hardware))
+            .Where(t => search.Length == 0 || $"{t.Section} {t.Title} {t.Body}".Contains(search, StringComparison.CurrentCultureIgnoreCase))
+            .Select(t => new TutorialView(t, _config.DoneTutorials.Contains(t.Title)))
+            .ToList();
+    }
+
+    private void Tutorial_Filter(object sender, RoutedEventArgs e)
+    {
+        if (IsInitialized && TutorialList is not null) ShowTutorials();
+    }
+
+    private void Done_Click(object sender, RoutedEventArgs e)
+    {
+        var box = (System.Windows.Controls.CheckBox)sender;
+        var title = (string)box.Tag;
+        _config.DoneTutorials.Remove(title);
+        if (box.IsChecked == true) _config.DoneTutorials.Add(title);
+        Try(() => ConfigStore.Save(_config, ConfigStore.DefaultPath));
+        ShowTutorials();
+    }
+
+    private void Open_Click(object sender, RoutedEventArgs e) => Links.Open((sender as System.Windows.Controls.Button)?.Tag as string);
+
+    // Solo su richiesta: apre il browser.
+    private void Source_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as System.Windows.Controls.Button)?.Tag is string url && url.StartsWith("https://"))
+            Links.Start(new(url) { UseShellExecute = true });
+    }
 
     private async Task RefreshAsync()
     {
@@ -211,6 +267,9 @@ public partial class MainWindow : Window
                 r.Process.Path, r.Process.Name, Report.Label(r.Classification.Category), r.Usage?.CpuPercent ?? 0,
                 r.Process.MemoryBytes >> 20, (r.Usage?.DiskBytesPerSecond ?? 0) >> 10,
                 r.Process.Publisher, r.Classification.Reason)).ToList();
+            ActivityList.ItemsSource = _scan.Activity.Select(f => new FindingView(f)).ToList();
+            DiagnosisList.ItemsSource = _scan.Diagnosis.Select(f => new FindingView(f)).ToList();
+            ShowTutorials();
             ExportButton.IsEnabled = true;
             Status.Text = _configWarning ?? $"Letto alle {DateTime.Now:HH:mm:ss}.";
         }

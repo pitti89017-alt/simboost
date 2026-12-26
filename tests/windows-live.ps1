@@ -52,6 +52,7 @@ Assert (Wait-For { (Priority $bg) -eq 'BelowNormal' } 30) "programma in backgrou
 Assert (Wait-For { (Priority $game) -eq 'AboveNormal' } 15) "gioco in Above Normal"
 Assert (Wait-For { (Plan) -eq $high } 15) "piano Prestazioni elevate"
 if ($usbBefore -ne 'assente') { Assert (Wait-For { (Usb) -eq 0 } 15) "sospensione USB disattivata" }
+Assert (Wait-For { ((powercfg /requests) -join "`n") -match 'SimBoost' } 15) "schermo e sistema segnalati in uso"
 New-Item "$root\go" -ItemType File | Out-Null
 Assert (Wait-For { Test-Path "$root\child.txt" } 15) "figlio avviato"
 Start-Sleep 8
@@ -63,6 +64,8 @@ $journal = Get-Content "$data\journal.json" -Raw
 Stop-Process -Id $game.Id -Force
 Assert (Wait-For { (Priority $bg) -eq 'Normal' -and (Plan) -eq $balanced } 60) "ripristino alla chiusura del gioco"
 Assert ((Priority $kid) -eq 'Normal') "ripristinato anche il figlio"
+Assert (Wait-For { ((powercfg /requests) -join "`n") -notmatch 'SimBoost' } 10) "richiesta di schermo acceso rimossa"
+Assert ((Get-Content "$data\registro.log" -Raw) -match 'Traffico di rete') "resoconto della sessione scritto"
 if ($usbBefore -ne 'assente') { Assert ((Usb) -eq $usbBefore) "sospensione USB ripristinata" }
 
 # App uccisa a metà sessione, poi il comando registrato per il prossimo accesso.

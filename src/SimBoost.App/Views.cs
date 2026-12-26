@@ -1,0 +1,61 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Media;
+using SimBoost.Core;
+
+namespace SimBoost.App;
+
+public sealed record FindingView(Finding Finding)
+{
+    public string Title => Finding.Title;
+    public string Detail => Finding.Detail;
+    public string? Open => Finding.Open;
+    public Visibility OpenVisibility => Open is null ? Visibility.Collapsed : Visibility.Visible;
+    public string Mark => Label(Finding.Status);
+    public Brush Colour => Finding.Status switch
+    {
+        FindingStatus.Ok => Brushes.LightGreen,
+        FindingStatus.Warning => Brushes.Orange,
+        _ => Brushes.LightGray,
+    };
+
+    public static string Label(FindingStatus status) => status switch
+    {
+        FindingStatus.Ok => "A posto",
+        FindingStatus.Warning => "Attenzione",
+        _ => "A mano",
+    };
+}
+
+public sealed record TutorialView(Tutorial Tutorial, bool Done)
+{
+    public string Title => Tutorial.Title;
+    public string Header => $"{(Done ? "✓ " : "")}{Tutorial.Title}  {new string('★', Tutorial.Stars)}  ({Tutorial.Section})";
+    public string Body => Tutorial.Body;
+    public string? Open => Tutorial.Open;
+    public string? Source => Tutorial.Source;
+    public Visibility OpenVisibility => Open is null ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility SourceVisibility => Source is null ? Visibility.Collapsed : Visibility.Visible;
+}
+
+public static class Links
+{
+    /// <summary>Apre solo le pagine di impostazioni consentite.</summary>
+    public static void Open(string? address)
+    {
+        if (address is null || !SafeLinks.CanOpen(address)) return;
+        Start(address == "control:powercfg.cpl"
+            ? new(Path.Combine(Environment.SystemDirectory, "control.exe"), "powercfg.cpl")
+            : new(address) { UseShellExecute = true });
+    }
+
+    public static void Start(ProcessStartInfo info)
+    {
+        try { Process.Start(info); }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            MessageBox.Show("Non riesco ad aprire la pagina: " + e.Message, "SimBoost");
+        }
+    }
+}

@@ -4,6 +4,8 @@
 - Fasi 1-3: piano, rilevamento, journal e ripristino.
 - Fase 4: priorità ed EcoQoS in background, priorità del gioco (solo eseguibile confermato), piano energetico, sospensione USB, figli che ereditano la priorità, categorie modificabili, ciclo ogni 3 secondi. Parte in simulazione.
 
+- Fase 5: controllo delle attività di Windows, diagnosi, schede Diagnosi e Tutorial, resoconto di fine sessione, schermo acceso durante il gioco.
+
 ## Testato in simulazione
 - Regole, journal, ripristino, sessione di gioco, batteria, piano mancante (`tests/`).
 
@@ -17,9 +19,14 @@
 - Riavvio vero del PC, pulsanti, Ctrl+Alt+R, menu delle categorie.
 - Effetto sulle prestazioni: nessuna misura, quindi nessun miglioramento dimostrato.
 
+- Pulsanti "Apri impostazione": mai premuti. Da provare su Windows 11 e 10.
+- Se `SetThreadExecutionState` impedisce la manutenzione automatica guidando solo col volante: non verificato.
+- Tutorial: Steam, NVIDIA, AMD e BIOS non confermati su fonti ufficiali (vedi la riga "Verifica" di ogni scheda).
+
 ## Da sistemare
 - RAM a riposo misurata: circa 126-128 MB di working set (52-54 MB privati), sopra i 100 MB richiesti. Fase 7.
 - CPU a riposo misurata: circa 0,7-1,2% di un core. Da ridurre (fase 7).
 
 ## Manca
-- Fasi 5-7.
+- Fasi 6-7.
+- Sospensione facoltativa di Windows Search: rimandata, serve un componente amministratore separato (anche per ripristinarla). Da decidere con l'utente.

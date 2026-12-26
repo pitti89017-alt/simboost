@@ -11,6 +11,13 @@ public sealed class SessionController(
 
     public bool Active { get; private set; }
 
+    /// <summary>Vero dopo "Ripristina tutto", fino alla fine della sessione.</summary>
+    public bool Paused => _paused;
+
+    /// <summary>Processi dei giochi e loro categorie, all'ultimo controllo.</summary>
+    public IReadOnlyCollection<int> GamePids { get; private set; } = [];
+    public IReadOnlyDictionary<int, Classification> LastClasses { get; private set; } = new Dictionary<int, Classification>();
+
     /// <summary>Restituisce le righe nuove per il registro.</summary>
     public IReadOnlyList<string> Tick(
         IReadOnlyList<ProcessInfo> processes, IReadOnlyList<GameInstall> games, AppConfig config,
@@ -27,6 +34,7 @@ public sealed class SessionController(
                 .Where(c => !rules.Untouchable.Contains(c.Process.Name, StringComparer.OrdinalIgnoreCase)
                     && (config.ExecutableFor(c.Game) is not { } exe || WinPath.Same(exe, c.Process.Path!)))
                 .ToList();
+            (GamePids, LastClasses) = (running.Select(r => r.Process.Pid).ToHashSet(), classes);
 
             switch (tracker.Tick(running.Count > 0, now))
             {

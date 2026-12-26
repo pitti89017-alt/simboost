@@ -31,5 +31,16 @@
             <Setter Property="Foreground" Value="{StaticResource Text}"/>
             <Setter Property="Padding" Value="6,4"/>
         </Style>
+        <DataTemplate x:Key="FindingTemplate">
+            <DockPanel Margin="0,6,0,0">
+                <Button DockPanel.Dock="Right" Content="Apri impostazione" Tag="{Binding Open}" Visibility="{Binding OpenVisibility}"
+                        Click="Open_Click" VerticalAlignment="Top"/>
+                <TextBlock DockPanel.Dock="Left" Width="90" Text="{Binding Mark}" Foreground="{Binding Colour}" FontWeight="Bold"/>
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Foreground="{StaticResource Text}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Text}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </DockPanel>
+        </DataTemplate>
     </Application.Resources>
 </Application>
