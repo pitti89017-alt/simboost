@@ -1,0 +1,33 @@
+'use strict';
+/* Animazioni con GSAP e Lenis. Senza di loro, o con "riduci movimento", la pagina resta completa e ferma. */
+if (window.gsap && window.Lenis && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  const lenis = new Lenis({ anchors: { offset: -70 } });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+
+  document.fonts.ready.then(() => {
+    const titolo = new SplitText('h1', { type: 'chars,words', mask: 'words' });
+    gsap.from(titolo.chars, { yPercent: 110, duration: .8, ease: 'power4.out', stagger: .025 });
+    gsap.from('.apertura-testo > :not(h1)', { y: 24, autoAlpha: 0, duration: .7, delay: .45, stagger: .1 });
+
+    for (const h of document.querySelectorAll('main h2')) {
+      const righe = new SplitText(h, { type: 'lines', mask: 'lines' });
+      gsap.from(righe.lines, { yPercent: 105, duration: .9, ease: 'power4.out', stagger: .1, scrollTrigger: { trigger: h, start: 'top 85%' } });
+    }
+    ScrollTrigger.refresh();
+  });
+
+  // Uscendo dall'apertura la pista si avvicina e il testo si allontana.
+  const fuori = { trigger: '.apertura', start: 'top top', end: 'bottom top', scrub: true };
+  gsap.to('#pista', { scale: 1.35, transformOrigin: '70% 45%', ease: 'none', scrollTrigger: fuori });
+  gsap.to('.apertura-testo', { y: -90, autoAlpha: .15, ease: 'none', scrollTrigger: fuori });
+
+  // La schermata si raddrizza mentre arriva.
+  gsap.from('#vista img', { rotateX: 28, scale: .88, transformPerspective: 1400, transformOrigin: '50% 100%', ease: 'none',
+    scrollTrigger: { trigger: '#vista', start: 'top bottom', end: 'top 25%', scrub: .6 } });
+
+  gsap.from('.limiti li', { x: -40, autoAlpha: 0, duration: .6, stagger: .09, scrollTrigger: { trigger: '.limiti ul', start: 'top 80%' } });
+}

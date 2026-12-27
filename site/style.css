@@ -96,3 +96,7 @@ footer a{display:inline-block;margin:14px 22px 0 0;padding:2px 0}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* Regole richieste da Lenis per lo scorrimento morbido. */
+html.lenis{height:auto;scroll-behavior:auto}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
