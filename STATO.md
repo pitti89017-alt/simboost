@@ -15,6 +15,7 @@
 ## Testato sul PC vero
 - Aggiornamento automatico alla 1.2.29 (confermato dall'utente il 27/12/2026).
 - Ripristino dopo aver terminato l'app (modifiche finte), gioco riconosciuto in simulazione, una breve sessione con le modifiche vere con volante, pedali e audio a posto (riferito dall'utente; gioco e PC non annotati).
+- Prestazioni: l'utente riferisce un miglioramento (un confronto in Misura con B meglio di A). Numeri non visti e confronto non ripetuto: non è un guadagno confermato.
 
 ## Testato in simulazione
 - Regole, journal, ripristino, sessione di gioco, batteria, piano mancante (`tests/`).
@@ -31,7 +32,7 @@
 - Giochi veri, anti-cheat, volante, pedali, VR.
 - Windows 10 e 11 veri, portatile e batteria, Modern Standby, GPU da gioco, CPU ibrida.
 - Riavvio vero del PC, pulsanti, Ctrl+Alt+R, menu delle categorie.
-- Effetto sulle prestazioni: nessuna misura, quindi nessun miglioramento dimostrato.
+- Effetto sulle prestazioni: nessuna misura ripetuta o verificata.
 
 - Pulsanti "Apri impostazione": mai premuti. Da provare su Windows 11 e 10.
 - Se `SetThreadExecutionState` impedisce la manutenzione automatica guidando solo col volante: non verificato.
