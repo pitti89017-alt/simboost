@@ -34,6 +34,9 @@ public sealed class LiveService
     private readonly IdleGate _idle = new(TimeSpan.FromSeconds(30));
     private IReadOnlyList<GameInstall>? _games;
 
+    /// <summary>I giochi aperti, secondo l'ultima lettura.</summary>
+    public IReadOnlyList<GameCandidate> Running => GameProcessFinder.Find(_previous, _games ?? []);
+
     /// <summary>Resoconto dell'ultima sessione finita.</summary>
     public IReadOnlyList<string> LastSession { get; private set; } = [];
 
