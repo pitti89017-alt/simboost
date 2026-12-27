@@ -19,6 +19,7 @@ OutputBaseFilename=SimBoost-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\src\SimBoost.App\Assets\simboost.ico
 UninstallDisplayIcon={app}\SimBoost.exe
 CloseApplications=no
 

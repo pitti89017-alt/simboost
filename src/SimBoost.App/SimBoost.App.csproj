@@ -9,6 +9,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>SimBoost</AssemblyName>
+    <ApplicationIcon>Assets\simboost.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
@@ -18,6 +19,7 @@
   <ItemGroup>
     <Resource Include="Assets\*.ttf" />
     <Resource Include="Assets\pista.jpg" />
+    <Resource Include="Assets\simboost.ico" />
     <Content Include="Assets\OFL-*.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

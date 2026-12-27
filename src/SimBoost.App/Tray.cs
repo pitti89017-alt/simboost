@@ -15,7 +15,7 @@ public sealed class Tray : IDisposable
         menu.Items.Add("Esci (ripristina)", null, (_, _) => exit());
         _icon = new()
         {
-            Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!),
+            Icon = LoadIcon(),
             Text = "SimBoost",
             ContextMenuStrip = menu,
             Visible = true,
@@ -27,5 +27,12 @@ public sealed class Tray : IDisposable
     {
         _icon.Visible = false;
         _icon.Dispose();
+    }
+
+    // La misura giusta per la barra: ridurre quella grande la renderebbe sfocata.
+    private static System.Drawing.Icon LoadIcon()
+    {
+        using var stream = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Assets/simboost.ico")).Stream;
+        return new System.Drawing.Icon(stream, Forms.SystemInformation.SmallIconSize);
     }
 }
