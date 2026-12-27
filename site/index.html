@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SimBoost: il PC pronto quando parte il simulatore</title>
+<meta name="claude:search" content="Pagina di presentazione di SimBoost, app gratuita per Windows che prepara il PC quando si avvia un simulatore di guida. Ha una pista animata con semafori di partenza, schermate vere e il pulsante per scaricarla.">
+<meta name="description" content="App gratuita per Windows 10 e 11: prepara il PC quando avvii un simulatore di guida e rimette tutto com'era quando chiudi. Senza amministratore, senza telemetria.">
+<meta name="theme-color" content="#0A0B0E">
+<meta property="og:title" content="SimBoost">
+<meta property="og:description" content="Prepara il PC quando parte il simulatore e rimette tutto com'era.">
+<link rel="icon" href="assets/icona.png">
+<link rel="preload" href="assets/Unbounded-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="salta" href="#contenuto">Vai al contenuto</a>
+<header class="barra">
+  <a class="marchio" href="#"><img src="assets/icona.png" alt="" width="28" height="28">SimBoost</a>
+  <nav aria-label="Pagina">
+    <a href="#sessione">Come funziona</a>
+    <a href="#app">L'app</a>
+    <a href="#domande">Domande</a>
+  </nav>
+  <a class="bottone piccolo" href="#installa">Scarica</a>
+</header>
+
+<main id="contenuto">
+<section class="apertura">
+  <img class="sfondo" src="assets/apertura.jpg" alt="" width="1800" height="1500" fetchpriority="high">
+  <div class="ponte" id="semafori" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="apertura-testo">
+    <h1>In griglia,<br>motori spenti.</h1>
+    <p>SimBoost prepara il PC quando avvii il simulatore. Quando chiudi, rimette tutto com'era.</p>
+    <div class="azioni">
+      <a class="bottone" href="https://github.com/pitti89017-alt/simboost/releases/latest/download/SimBoost-Setup.exe">Scarica per Windows</a>
+      <a class="bottone secondario" href="#sessione">Guarda cosa fa</a>
+    </div>
+    <p class="nota">Gratis. Windows 10 (22H2) e 11 a 64 bit. Non serve l'amministratore.</p>
+  </div>
+</section>
+
+<section class="sessione" id="sessione">
+  <div class="colonna">
+    <h2>Una sessione, dall'inizio alla fine</h2>
+    <ol class="momenti">
+      <li data-momento="0"><h3>Apri il simulatore</h3><p>SimBoost è vicino all'orologio e lo riconosce. All'inizio è in simulazione: scrive cosa farebbe e non cambia nulla.</p></li>
+      <li data-momento="1"><h3>Il PC si prepara</h3><p>In modalità Attivo dà più priorità al gioco, rallenta i programmi in background che conosce e passa alle prestazioni elevate. Ogni funzione si spegne a parte.</p></li>
+      <li data-momento="2"><h3>Guidi</h3><p>Niente sovrapposizioni sullo schermo e nessuna notifica. Con Ctrl+Alt+R rimetti tutto com'era anche a gioco aperto.</p></li>
+      <li data-momento="3"><h3>Chiudi il gioco</h3><p>Ogni impostazione torna al valore di prima. Se il PC si blocca o si spegne, il ripristino avviene al prossimo accesso.</p></li>
+    </ol>
+  </div>
+  <div class="cruscotto" id="cruscotto" data-momento="0">
+    <p class="stato" id="stato">Gioco rilevato. Nessuna modifica.</p>
+    <table aria-label="Impostazioni durante la sessione, esempio">
+      <tbody>
+        <tr><th scope="row">Priorità del gioco</th><td data-prima="Normale" data-dopo="Sopra il normale">Normale</td></tr>
+        <tr><th scope="row">Programmi in background</th><td data-prima="Normali" data-dopo="Rallentati">Normali</td></tr>
+        <tr><th scope="row">Piano energetico</th><td data-prima="Bilanciato" data-dopo="Prestazioni elevate">Bilanciato</td></tr>
+        <tr><th scope="row">Sospensione USB (volante)</th><td data-prima="Attiva" data-dopo="Spenta">Attiva</td></tr>
+      </tbody>
+    </table>
+    <p class="nota">Esempio. La sospensione USB è spenta all'inizio: la accendi tu se il volante si disconnette.</p>
+  </div>
+</section>
+
+<div class="fascia">
+  <img src="assets/pista.jpg" alt="Un'auto da corsa di notte in piena velocità" width="2200" height="1238" loading="lazy">
+  <p class="grande">Tu guidi.<br>Al resto pensa lei.</p>
+</div>
+
+<section class="app" id="app">
+  <h2>L'app, com'è davvero</h2>
+  <div class="schede" role="tablist" aria-label="Schermate dell'app">
+    <button role="tab" id="t1" aria-controls="vista" aria-selected="true" data-img="partenza" data-testo="Partenza: quattro interruttori e lo stato dei controlli.">Partenza</button>
+    <button role="tab" id="t2" aria-controls="vista" aria-selected="false" data-img="controlli" data-testo="Controlli: cosa può disturbare adesso, prima di giocare.">Controlli</button>
+    <button role="tab" id="t3" aria-controls="vista" aria-selected="false" data-img="misura" data-testo="Misura: tre prove senza e tre con. I numeri qui sono di esempio, non un risultato.">Misura</button>
+    <button role="tab" id="t4" aria-controls="vista" aria-selected="false" data-img="tutorial" data-testo="Tutorial: sette passi, al primo avvio.">Tutorial</button>
+  </div>
+  <figure id="vista" role="tabpanel" aria-labelledby="t1">
+    <img id="schermata" src="assets/partenza.jpg" width="2056" height="1362" alt="Partenza: quattro interruttori e lo stato dei controlli." loading="lazy">
+    <figcaption id="didascalia">Partenza: quattro interruttori e lo stato dei controlli.</figcaption>
+  </figure>
+</section>
+
+<section class="limiti">
+  <h2>Cosa non fa, di proposito</h2>
+  <div class="due">
+    <ul>
+      <li>Non inietta nulla nei giochi e non ne legge la memoria.</li>
+      <li>Non spegne Defender, firewall o Windows Update.</li>
+      <li>Non tocca BIOS, overclock, tensioni o ventole.</li>
+      <li>Non "pulisce" la RAM e non usa trucchi di registro.</li>
+      <li>Non raccoglie e non invia dati.</li>
+    </ul>
+    <div>
+      <p class="grande">Non promette fotogrammi in più.</p>
+      <p>I guadagni di solito sono piccoli e cambiano da PC a PC. Per questo dentro l'app c'è la misura: provi senza e con, e tieni acceso solo ciò che fa differenza.</p>
+    </div>
+  </div>
+</section>
+
+<div class="fascia">
+  <img src="assets/volante.jpg" alt="Mani sul volante di un simulatore di guida" width="1600" height="1467" loading="lazy">
+  <p class="grande">Il volante resta tuo.<br>Anche le impostazioni.</p>
+</div>
+
+<section class="installa" id="installa">
+  <h2>Installarla</h2>
+  <ol class="passi">
+    <li><h3>Scarica il file</h3><p><code>SimBoost-Setup.exe</code>, dalla pagina delle versioni su GitHub.</p></li>
+    <li><h3>Se Windows ti avvisa</h3><p>L'app non è firmata, quindi può comparire "Windows ha protetto il PC". Premi <b>Ulteriori informazioni</b> e poi <b>Esegui comunque</b>, solo se hai scaricato il file da qui.</p></li>
+    <li><h3>Segui il tutorial</h3><p>Si apre da solo al primo avvio. Nulla cambia finché non scegli Attivo.</p></li>
+  </ol>
+  <a class="bottone" href="https://github.com/pitti89017-alt/simboost/releases/latest/download/SimBoost-Setup.exe">Scarica per Windows</a>
+  <p class="nota">Il file è per PC Windows: se sei sul telefono, apri questa pagina dal computer. <a href="https://github.com/pitti89017-alt/simboost/releases">Tutte le versioni e le impronte SHA-256</a></p>
+</section>
+
+<section class="domande" id="domande">
+  <h2>Domande</h2>
+  <details><summary>Funziona con il mio simulatore?</summary><p>Cerca da sola Assetto Corsa, Assetto Corsa Competizione, EVO e Rally, iRacing, Le Mans Ultimate, F1 25, Automobilista 2, RaceRoom e BeamNG.drive. Gli altri li aggiungi a mano scegliendo la cartella. Non tutti sono stati provati.</p></details>
+  <details><summary>E con l'anti-cheat?</summary><p>SimBoost non inietta codice e non legge la memoria dei giochi. Cambia però la priorità del processo, e non è stata provata con tutti gli anti-cheat: la prima volta usala offline.</p></details>
+  <details><summary>Quanti FPS guadagno?</summary><p>Non lo sappiamo per il tuo PC, e non diamo percentuali. Usa la scheda Misura: serve far parte del gruppo di Windows "Utenti dei log delle prestazioni", una volta sola.</p></details>
+  <details><summary>Si aggiorna da sola?</summary><p>Solo se rispondi sì. In quel caso si collega a GitHub, controlla l'impronta del file e installa quando non stai giocando. L'impronta protegge dai file rovinati, non da chi prendesse il controllo dell'account GitHub.</p></details>
+  <details><summary>Come la tolgo?</summary><p>Da "App installate" di Windows. Prima di disinstallarsi rimette le impostazioni com'erano.</p></details>
+</section>
+</main>
+
+<footer>
+  <p>SimBoost è un progetto indipendente. I nomi dei giochi appartengono ai rispettivi proprietari, che non sono affiliati e non lo approvano.</p>
+  <p>Foto da Pexels: <a href="https://www.pexels.com/photo/14267583/">drift di notte</a>, <a href="https://www.pexels.com/photo/31032652/">pista</a>, <a href="https://www.pexels.com/photo/6498955/">volante</a>. Le persone e i marchi ritratti non sono legati a SimBoost.</p>
+  <p><a href="privacy.html">Privacy</a> <a href="https://github.com/pitti89017-alt/simboost">Codice su GitHub</a> <a href="https://github.com/pitti89017-alt/simboost/issues">Segnala un problema</a></p>
+</footer>
+<script src="vendor/lenis.min.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/SplitText.min.js"></script>
+<script src="app.js"></script>
+<script src="effetti.js"></script>
+</body>
+</html>
