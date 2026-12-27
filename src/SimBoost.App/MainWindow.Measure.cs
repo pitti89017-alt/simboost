@@ -32,7 +32,7 @@ public partial class MainWindow
 
     private void ShowComparison()
     {
-        NextRun.Text = $"Prossima prova: {_comparison.Runs.Count + 1}, configurazione {_comparison.NextSide}";
+        ShowGuide();
         ResultText.Text = _comparison.Runs.Count == 0 ? "" : _comparison.Summary();
         HeadlineText.Text = _comparison.Headline();
         WarningText.Text = string.Join('\n', _comparison.Warnings());
@@ -102,13 +102,42 @@ public partial class MainWindow
         }
     }
 
+    private string _foundGame = "";
+
+    // Un passo alla volta. Il gioco aperto finisce da solo nella casella, se l'utente non ha scritto altro.
+    private void ShowGuide()
+    {
+        var open = MeasureGuide.PickGame(_live.Running, _config);
+        var typed = MeasureGame.Text.Trim();
+        if (_comparison.Runs.Count == 0 && open is not null && (typed.Length == 0 || typed == _foundGame))
+            MeasureGame.Text = _foundGame = open;
+        typed = MeasureGame.Text.Trim();
+        // Il nome scritto vale solo se quel programma è aperto davvero (anche se non è nell'elenco dei giochi).
+        var step = MeasureGuide.Next(_comparison, IsOpen(typed) ? typed : open, _config.RealMode);
+        (NextRun.Text, GuideText.Text) = (step.Title, step.Text);
+    }
+
+    // Solo l'elenco dei nomi: non apre il processo.
+    private static bool IsOpen(string exe)
+    {
+        if (!FrameCsv.IsProcessName(exe)) return false;
+        var found = System.Diagnostics.Process.GetProcessesByName(exe[..^4]);
+        foreach (var process in found) process.Dispose();
+        return found.Length > 0;
+    }
+
+    private void Game_Changed(object sender, TextChangedEventArgs e)
+    {
+        if (IsInitialized && GuideText is not null) ShowGuide();
+    }
+
     private void SaveComparison() => Try(() =>
         AtomicFile.Write(Path.Combine(MeasureFolder, "confronto.json"), _comparison.ToJson()));
 
     // Ciò che SimBoost sta facendo durante la prova: se cambia dentro un lato, il confronto lo segnala.
     private string Setup()
     {
-        var used = _config.For(_scan?.Running is [var running, ..] ? running.Game.Name : null);
+        var used = _config.For(_live.Running is [var running, ..] ? running.Game.Name : null);
         return used.RealMode
             ? $"vere;rallenta={used.SlowBackground};piano={used.PowerPlan};usb={used.UsbSuspend};priorità={used.GamePriority}/{used.GamePriorityHigh}"
             : "simulazione";
@@ -118,7 +147,7 @@ public partial class MainWindow
     {
         if (_measuring is not null) { _measuring.Cancel(); return; }
         var game = MeasureGame.Text.Trim();
-        if (game.Length == 0 && _scan?.Running is [var running, ..]) MeasureGame.Text = game = running.Process.Name;
+        if (game.Length == 0 && MeasureGuide.PickGame(_live.Running, _config) is { } open) MeasureGame.Text = game = open;
         if (!FrameCsv.IsProcessName(game))
         {
             MeasureStatus.Text = "Scrivi il nome dell'eseguibile del gioco, per esempio gioco.exe.";

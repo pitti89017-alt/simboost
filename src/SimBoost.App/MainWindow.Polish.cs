@@ -106,6 +106,7 @@ public partial class MainWindow
         SwitchButton.Content = _config.RealMode ? "Torna in simulazione" : "Attiva le modifiche";
         ModeText.Text = _config.RealMode ? "Modifiche vere attive." : "Simulazione: non modifica nulla.";
         (_config.RealMode ? LiveRadio : SimulationRadio).IsChecked = true;
+        ShowGuide();
         ShowLights();
     }
 

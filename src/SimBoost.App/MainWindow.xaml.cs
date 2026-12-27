@@ -13,7 +13,7 @@ namespace SimBoost.App;
 
 public partial class MainWindow : Window
 {
-    private sealed record GameRow(string Name, string Source, string InstallDir, string? Executable, GameInstall Game);
+    private sealed record GameRow(string Name, string Source, string InstallDir, string Mark, Brush Colour, string State);
     private sealed record ProcessView(string? Path, string Name, string Category, double Cpu, long Ram, long Disk, string? Publisher, string Reason);
     private sealed record RunningView(GameCandidate Candidate)
     {
@@ -109,6 +109,8 @@ public partial class MainWindow : Window
                 ShowSession(_live.Session.Active);
                 SessionReport.ItemsSource = _live.LastSession;
                 InstallIfHidden();
+                if (_scan is not null) ShowRunning(_live.Running);
+                ShowGuide();
                 // Qui, sul thread della finestra: la richiesta vale per il thread che la fa.
                 AdviceProbe.KeepAwake(!_closed && _live.Session is { Active: true, Paused: false }
                     && _config is { RealMode: true, KeepAwake: true });
@@ -281,9 +283,9 @@ public partial class MainWindow : Window
         {
             _scan = await Task.Run(() => Scanner.Scan(_config));
             HardwareText.Text = Report.Hardware(_scan.Hardware);
-            GamesGrid.ItemsSource = _scan.Games
-                .Select(g => new GameRow(g.Name, g.Source, g.InstallDir, Path.GetFileName(_config.ExecutableFor(g)), g)).ToList();
-            RunningList.ItemsSource = _scan.Running.Select(c => new RunningView(c)).ToList();
+            GamesList.ItemsSource = _scan.Games.Select(Card).ToList();
+            GamesEmpty.Visibility = _scan.Games.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            ShowRunning(_scan.Running);
             ProcessGrid.ItemsSource = _scan.Processes.Select(r => new ProcessView(
                 r.Process.Path, r.Process.Name, Report.Label(r.Classification.Category), r.Usage?.CpuPercent ?? 0,
                 r.Process.MemoryBytes >> 20, (r.Usage?.DiskBytesPerSecond ?? 0) >> 10,
@@ -311,6 +313,24 @@ public partial class MainWindow : Window
         var fine = all.Count(f => f.Status == FindingStatus.Ok);
         if (fine > 0) shown.Add(new($"{fine} controlli a posto", FindingStatus.Ok, "L'elenco è in Controlli."));
         CheckList.ItemsSource = shown.Select(f => new FindingView(f)).ToList();
+    }
+
+    private GameRow Card(GameInstall game)
+    {
+        var confirmed = Path.GetFileName(_config.ExecutableFor(game));
+        return new(game.Name, game.Source, game.InstallDir, confirmed is null ? "!" : "✓",
+            (Brush)FindResource(confirmed is null ? "Warn" : "Ok"),
+            confirmed is null ? "Aprilo una volta e conferma l'eseguibile" : $"Pronto: {confirmed}");
+    }
+
+    // La lista si rifà solo quando cambia: la selezione dell'utente resta.
+    private void ShowRunning(IReadOnlyList<GameCandidate> running)
+    {
+        var shown = RunningList.Items.Cast<RunningView>().Select(v => v.Candidate.Process.Path);
+        if (!shown.SequenceEqual(running.Select(c => c.Process.Path)))
+            RunningList.ItemsSource = running.Select(c => new RunningView(c)).ToList();
+        var visible = running.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        (RunningPanel.Visibility, ConfirmButton.Visibility) = (visible, visible);
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync();

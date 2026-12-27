@@ -45,6 +45,10 @@ jobs:
         shell: pwsh
         run: |
           # Prove di esempio, solo per vedere la pagina Misura con il grafico.
+          # Un gioco finto aggiunto a mano, per vedere le schede dei giochi.
+          $game = "$env:RUNNER_TEMP/Simulatore"; New-Item -ItemType Directory -Force $game, "$env:APPDATA/SimBoost" | Out-Null
+          @{ version = 1; firstRunDone = $true; manualGames = @(@{ name = 'Simulatore di prova'; installDir = $game; source = 'A mano' }) } |
+            ConvertTo-Json -Depth 4 | Set-Content "$env:APPDATA/SimBoost/config.json"
           $dir = "$env:APPDATA/SimBoost/misure"; New-Item -ItemType Directory -Force $dir | Out-Null
           $random = [Random]::new(7)
           $runs = 'A','B','B','A','A' | ForEach-Object -Begin { $n = 0 } -Process {
@@ -64,6 +68,7 @@ jobs:
             for ($i = 0; $i -lt $b.Length; $i += 4000) { "IMG $($_.Name) $($b.Substring($i, [Math]::Min(4000, $b.Length - $i)))" }
           }
           Remove-Item -Recurse -Force $dir
+          Remove-Item "$env:APPDATA/SimBoost/config.json"
       - uses: actions/upload-artifact@v7
         with:
           name: immagini
