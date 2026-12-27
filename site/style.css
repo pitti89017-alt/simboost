@@ -26,8 +26,9 @@ a{color:inherit;text-underline-offset:3px}
 .bottone.piccolo{padding:8px 20px;font-size:.92rem}
 
 .apertura{position:relative;min-height:calc(100svh - 62px);display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--lato) clamp(40px,8vh,96px);overflow:hidden;isolation:isolate}
-#pista{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
-.apertura::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,11,14,.93),rgba(10,11,14,.55) 45%,transparent 75%),linear-gradient(0deg,var(--fondo),transparent 40%)}
+.sfondo{position:absolute;top:0;right:0;width:72%;height:100%;object-fit:cover;object-position:50% 70%;z-index:-2;-webkit-mask-image:linear-gradient(90deg,transparent,#000 42%);mask-image:linear-gradient(90deg,transparent,#000 42%)}
+@media (max-width:860px){.sfondo{width:100%;-webkit-mask-image:none;mask-image:none}}
+.apertura::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,11,14,.9),rgba(10,11,14,.55) 45%,rgba(10,11,14,.08) 80%),linear-gradient(0deg,var(--fondo),transparent 45%)}
 .apertura-testo p{margin-top:22px;font-size:clamp(1.05rem,1.6vw,1.3rem);max-width:34ch}
 .apertura-testo .nota{font-size:.9rem;max-width:none}
 .azioni{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
@@ -78,7 +79,7 @@ code{font-size:.92em;background:#1c1f27;padding:2px 7px;border-radius:5px;overfl
 .domande details p{padding:0 0 24px;color:var(--tenue)}
 
 footer{margin-top:var(--stacco);padding:40px var(--lato) 56px;border-top:1px solid var(--linea);color:var(--tenue);font-size:.9rem}
-footer a{display:inline-block;margin:14px 22px 0 0;padding:2px 0}
+footer p:last-child a{display:inline-block;margin:14px 22px 0 0;padding:2px 0}
 .testo{padding:64px var(--lato);max-width:760px}
 .testo h1{font-size:2.4rem}.testo h2{font-size:1.2rem;margin:36px 0 10px}.testo p{margin-bottom:12px}
 
@@ -100,3 +101,8 @@ footer a{display:inline-block;margin:14px 22px 0 0;padding:2px 0}
 /* Regole richieste da Lenis per lo scorrimento morbido. */
 html.lenis{height:auto;scroll-behavior:auto}
 .lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+
+.fascia{position:relative;height:min(86vh,760px);margin-top:var(--stacco);overflow:hidden;display:flex;align-items:flex-end;padding:0 var(--lato) clamp(32px,7vh,80px)}
+.fascia img{position:absolute;left:0;top:-10%;width:100%;height:120%;object-fit:cover}
+.fascia::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,11,14,.9),transparent 55%),linear-gradient(180deg,var(--fondo),transparent 18%)}
+.fascia p{position:relative;z-index:1;color:var(--testo);margin:0;font-size:clamp(1.7rem,4.2vw,3.4rem)}

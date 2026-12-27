@@ -20,14 +20,19 @@ if (window.gsap && window.Lenis && !matchMedia('(prefers-reduced-motion: reduce)
     ScrollTrigger.refresh();
   });
 
-  // Uscendo dall'apertura la pista si avvicina e il testo si allontana.
+  // La foto si assesta all'arrivo e, scorrendo, si avvicina mentre il testo si allontana.
+  gsap.from('.sfondo', { scale: 1.15, duration: 2.4, ease: 'power2.out' });
   const fuori = { trigger: '.apertura', start: 'top top', end: 'bottom top', scrub: true };
-  gsap.to('#pista', { scale: 1.35, transformOrigin: '70% 45%', ease: 'none', scrollTrigger: fuori });
+  gsap.fromTo('.sfondo', { yPercent: 0 }, { yPercent: 18, ease: 'none', scrollTrigger: fuori });
   gsap.to('.apertura-testo', { y: -90, autoAlpha: .15, ease: 'none', scrollTrigger: fuori });
 
   // La schermata si raddrizza mentre arriva.
-  gsap.from('#vista img', { rotateX: 28, scale: .88, transformPerspective: 1400, transformOrigin: '50% 100%', ease: 'none',
-    scrollTrigger: { trigger: '#vista', start: 'top bottom', end: 'top 25%', scrub: .6 } });
+  gsap.from('#vista img', { rotateX: 14, scale: .94, transformPerspective: 1400, transformOrigin: '50% 100%', ease: 'none',
+    scrollTrigger: { trigger: '#vista', start: 'top bottom', end: 'top 65%', scrub: .4 } });
+
+  // Le foto a tutta larghezza scorrono più lente della pagina.
+  for (const foto of document.querySelectorAll('.fascia img'))
+    gsap.fromTo(foto, { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: foto.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
 
   gsap.from('.limiti li', { x: -40, autoAlpha: 0, duration: .6, stagger: .09, scrollTrigger: { trigger: '.limiti ul', start: 'top 80%' } });
 }

@@ -11,3 +11,4 @@ Il testo della licenza è `PresentMon-LICENSE.txt`, accanto all'eseguibile.
 
 - **GSAP 3.15.1** (GreenSock / Webflow), licenza "Standard no charge": https://gsap.com/standard-license
 - **Lenis 1.3.32** (darkroom.engineering), licenza MIT: `site/vendor/LICENSE-lenis.txt`
+- Foto da Pexels, licenza Pexels (https://www.pexels.com/license/): n. 14267583 (chickenbunny), 31032652, 6498955.
