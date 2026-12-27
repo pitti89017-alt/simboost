@@ -201,30 +201,8 @@
                 </TabControl>
             </TabItem>
 
-            <TabItem Header="Guide" Style="{StaticResource NavItem}">
-                <TabControl Style="{StaticResource Sub}">
-                    <TabItem x:Name="GuideTab" Header="Primo avvio" Style="{StaticResource SubItem}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel MaxWidth="720" HorizontalAlignment="Left">
-                        <TextBlock Text="Primo avvio" Style="{StaticResource Heading}" Margin="0,0,0,12"/>
-                        <TextBlock TextWrapping="Wrap" FontSize="14" LineHeight="24">
-                            1. SimBoost parte in <Bold>simulazione</Bold>: scrive cosa farebbe e non cambia nulla.<LineBreak/>
-                            2. Scheda <Bold>Giochi</Bold>: controlla che i tuoi giochi ci siano. Con il gioco aperto, conferma il suo eseguibile.<LineBreak/>
-                            3. Scheda <Bold>Registro</Bold>: avvia la sessione di prova, chiudi SimBoost, riaprilo e controlla che tutto sia tornato com'era.<LineBreak/>
-                            4. Scheda <Bold>Partenza</Bold>: solo dopo, premi "Attiva le modifiche". Ctrl+Alt+R rimette tutto com'era.<LineBreak/>
-                            5. Scheda <Bold>Misura</Bold>: tieni acceso solo ciò che dà una differenza misurabile.<LineBreak/>
-                            <LineBreak/>
-                            I guadagni di solito sono piccoli. SimBoost non invia nulla. Usa internet solo per aggiornarsi, se lo accendi.<LineBreak/>
-                            L'app non è firmata: se Windows mostra "Windows ha protetto il PC" (SmartScreen), premi "Ulteriori informazioni" e poi "Esegui comunque", solo se il file viene da chi ti fidi.
-                        </TextBlock>
-                        <WrapPanel Margin="0,12,0,0">
-                            <Button Content="Ho capito, inizia" Click="GuideDone_Click" Style="{StaticResource Primary}"/>
-                            <Button Content="Apri la checklist delle prove" Click="Checklist_Click"/>
-                        </WrapPanel>
-                    </StackPanel>
-                </ScrollViewer>
-                                </TabItem>
-                    <TabItem Header="Tutorial" Style="{StaticResource SubItem}">
+            <TabItem Header="Consigli" Style="{StaticResource NavItem}">
+                <Grid Margin="32,8,32,0">
                 <DockPanel Margin="0,0,0,8">
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                         <CheckBox x:Name="ShowAllBox" DockPanel.Dock="Right" Content="Mostra tutto" Click="Tutorial_Filter" VerticalAlignment="Center" Margin="12,0,0,0"/>
@@ -250,8 +228,7 @@
                         </ItemsControl>
                     </ScrollViewer>
                 </DockPanel>
-                                </TabItem>
-                </TabControl>
+                                                </Grid>
             </TabItem>
 
             <TabItem x:Name="MeasureTab" Header="Misura" Style="{StaticResource NavItem}">
@@ -414,6 +391,37 @@
                     </Grid>
                 </DockPanel>
                         </TabItem>
+
+            <TabItem x:Name="WalkTab" Header="Tutorial" Style="{StaticResource NavItem}">
+                <Grid Margin="32,12,32,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <ListBox x:Name="StepList" Background="Transparent" Padding="0" SelectionChanged="Step_Changed"
+                             AutomationProperties.Name="Passi del tutorial"/>
+                    <Border Grid.Column="1" Background="{StaticResource Panel}" CornerRadius="16" Margin="20,0,0,0" Padding="32,26">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+                                <Button x:Name="NextButton" DockPanel.Dock="Right" Style="{StaticResource Primary}" Click="Next_Click" Margin="0"/>
+                                <Button x:Name="BackButton" DockPanel.Dock="Right" Content="Indietro" Click="Back_Click"/>
+                                <Button x:Name="SkipButton" Content="Salta il tutorial" Click="Skip_Click" HorizontalAlignment="Left"/>
+                            </DockPanel>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel MaxWidth="620" HorizontalAlignment="Left">
+                                    <TextBlock x:Name="StepCount" Style="{StaticResource Note}"/>
+                                    <TextBlock x:Name="StepTitle" Style="{StaticResource Heading}" FontSize="30" Margin="0,6,0,16"/>
+                                    <TextBlock x:Name="StepText" TextWrapping="Wrap" FontSize="15" LineHeight="25"/>
+                                    <WrapPanel Margin="0,22,0,0">
+                                        <Button x:Name="OpenPageButton" Click="OpenPage_Click"/>
+                                        <Button x:Name="ChecklistButton" Content="Apri la checklist delle prove" Click="Checklist_Click"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
         </TabControl>
 
         <!-- Nome e scelta della modalità, sopra il menu. -->

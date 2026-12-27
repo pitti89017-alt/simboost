@@ -28,7 +28,8 @@ public partial class MainWindow
         RestoreAll("Ripristino dopo una chiusura imprevista.");
         if (_configWarning is not null) AddLog([_configWarning]);
         Try(() => AutoStartBox.IsChecked = AutoStart.Enabled);
-        Go(_config.FirstRunDone ? SessionTab : GuideTab);
+        LoadWalk();
+        Go(_config.FirstRunDone ? SessionTab : WalkTab);
         if (!inTray) Show();
         ShowOptions();
         LoadTutorials();
@@ -144,13 +145,6 @@ public partial class MainWindow
         {
             Status.Text = "Importazione non riuscita: " + error.Message;
         }
-    }
-
-    private void GuideDone_Click(object sender, RoutedEventArgs e)
-    {
-        _config.FirstRunDone = true;
-        Try(() => ConfigStore.Save(_config, ConfigStore.DefaultPath));
-        Go(SessionTab);
     }
 
     private void Checklist_Click(object sender, RoutedEventArgs e) => Links.Start(new ProcessStartInfo(
