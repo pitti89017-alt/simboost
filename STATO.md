@@ -14,6 +14,7 @@
 
 ## Testato sul PC vero
 - Aggiornamento automatico alla 1.2.29 (confermato dall'utente il 27/12/2026).
+- Ripristino dopo aver terminato l'app (modifiche finte), gioco riconosciuto in simulazione, una breve sessione con le modifiche vere con volante, pedali e audio a posto (riferito dall'utente; gioco e PC non annotati).
 
 ## Testato in simulazione
 - Regole, journal, ripristino, sessione di gioco, batteria, piano mancante (`tests/`).
