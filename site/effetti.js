@@ -13,10 +13,15 @@ if (window.gsap && window.Lenis && !matchMedia('(prefers-reduced-motion: reduce)
     gsap.from(titolo.chars, { yPercent: 110, duration: .8, ease: 'power4.out', stagger: .025 });
     gsap.from('.apertura-testo > :not(h1)', { y: 24, autoAlpha: 0, duration: .7, delay: .45, stagger: .1 });
 
-    for (const h of document.querySelectorAll('main h2')) {
+    for (const h of document.querySelectorAll('main h2:not(.frase)')) {
       const righe = new SplitText(h, { type: 'lines', mask: 'lines' });
       gsap.from(righe.lines, { yPercent: 105, duration: .9, ease: 'power4.out', stagger: .1, scrollTrigger: { trigger: h, start: 'top 85%' } });
     }
+
+    // La frase si accende parola per parola. Valori misurati sul riferimento: da 0,14 a 1, dal 95% al 38% dello schermo.
+    const frase = new SplitText('.frase', { type: 'words' });
+    gsap.fromTo(frase.words, { opacity: .14 }, { opacity: 1, ease: 'none', duration: 3, stagger: 1,
+      scrollTrigger: { trigger: '.frase', start: 'top 95%', end: 'bottom 38%', scrub: true } });
     ScrollTrigger.refresh();
   });
 

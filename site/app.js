@@ -51,3 +51,18 @@ schede.forEach((s, i) => {
     scegli(altra); altra.focus();
   });
 });
+
+/* Il cronometro in basso: tre settori che si riempiono mentre scorri la pagina. */
+const settori = [...document.querySelectorAll('.settore')];
+function cronometro() {
+  // I settori seguono la sessione: la pista inizia quando il PC si prepara, il traguardo quando chiudi il gioco.
+  const inizio = m => m.getBoundingClientRect().top + scrollY - innerHeight * (innerWidth > 860 ? .45 : .72);
+  const tappe = [0, inizio(momenti[1]), inizio(momenti[3]), document.documentElement.scrollHeight - innerHeight];
+  settori.forEach((s, i) => {
+    s.style.setProperty('--pieno', Math.min(1, Math.max(0, (scrollY - tappe[i]) / Math.max(1, tappe[i + 1] - tappe[i]))));
+    s.classList.toggle('qui', scrollY >= tappe[i] && (scrollY < tappe[i + 1] || i === settori.length - 1));
+  });
+}
+addEventListener('scroll', cronometro, { passive: true });
+addEventListener('resize', cronometro);
+cronometro();

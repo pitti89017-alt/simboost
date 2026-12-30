@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SimBoost: il PC pronto quando parte il simulatore</title>
-<meta name="claude:search" content="Pagina di presentazione di SimBoost, app gratuita per Windows che prepara il PC quando si avvia un simulatore di guida. Ha una pista animata con semafori di partenza, schermate vere e il pulsante per scaricarla.">
+<meta name="claude:search" content="Pagina di presentazione di SimBoost, app gratuita per Windows che prepara il PC quando si avvia un simulatore di guida. Ha una pista 3D che avanza scorrendo, semafori di partenza, schermate vere e il pulsante per scaricarla.">
 <meta name="description" content="App gratuita per Windows 10 e 11: prepara il PC quando avvii un simulatore di guida e rimette tutto com'era quando chiudi. Senza amministratore, senza telemetria.">
 <meta name="theme-color" content="#0A0B0E">
 <meta property="og:title" content="SimBoost">
@@ -16,7 +16,7 @@
 <body>
 <a class="salta" href="#contenuto">Vai al contenuto</a>
 <header class="barra">
-  <a class="marchio" href="#"><img src="assets/icona.png" alt="" width="28" height="28">SimBoost</a>
+  <a class="marchio" href="#contenuto"><img src="assets/icona.png" alt="" width="28" height="28">SimBoost</a>
   <nav aria-label="Pagina">
     <a href="#sessione">Come funziona</a>
     <a href="#app">L'app</a>
@@ -40,7 +40,12 @@
   </div>
 </section>
 
+<section class="promessa">
+  <h2 class="frase">Ogni modifica viene scritta prima di essere fatta. Così SimBoost la può annullare quando chiudi il gioco, e anche dopo un blocco del PC.</h2>
+</section>
+
 <section class="sessione" id="sessione">
+  <div class="scena" aria-hidden="true"><canvas id="pista"></canvas></div>
   <div class="colonna">
     <h2>Una sessione, dall'inizio alla fine</h2>
     <ol class="momenti">
@@ -131,11 +136,17 @@
   <p>Foto da Pexels: <a href="https://www.pexels.com/photo/14267583/">drift di notte</a>, <a href="https://www.pexels.com/photo/31032652/">pista</a>, <a href="https://www.pexels.com/photo/6498955/">volante</a>. Le persone e i marchi ritratti non sono legati a SimBoost.</p>
   <p><a href="privacy.html">Privacy</a> <a href="https://github.com/pitti89017-alt/simboost">Codice su GitHub</a> <a href="https://github.com/pitti89017-alt/simboost/issues">Segnala un problema</a></p>
 </footer>
+<div class="cronometro" aria-hidden="true">
+  <span class="settore"><i></i><b>In griglia</b></span>
+  <span class="settore"><i></i><b>In pista</b></span>
+  <span class="settore"><i></i><b>Traguardo</b></span>
+</div>
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/SplitText.min.js"></script>
 <script src="app.js"></script>
 <script src="effetti.js"></script>
+<script type="module" src="pista.js"></script>
 </body>
 </html>
