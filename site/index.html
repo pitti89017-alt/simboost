@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SimBoost: il PC pronto quando parte il simulatore</title>
-<meta name="claude:search" content="Pagina di presentazione di SimBoost, app gratuita per Windows che prepara il PC quando si avvia un simulatore di guida. Ha una pista 3D che avanza scorrendo, semafori di partenza, schermate vere e il pulsante per scaricarla.">
+<meta name="claude:search" content="Pagina di presentazione di SimBoost, app gratuita per Windows che prepara il PC quando si avvia un simulatore di guida. Ha immagini e video di gara che cambiano scorrendo, semafori di partenza, schermate vere e il pulsante per scaricarla.">
 <meta name="description" content="App gratuita per Windows 10 e 11: prepara il PC quando avvii un simulatore di guida e rimette tutto com'era quando chiudi. Senza amministratore, senza telemetria.">
 <meta name="theme-color" content="#0A0B0E">
 <meta property="og:title" content="SimBoost">
@@ -45,7 +45,14 @@
 </section>
 
 <section class="sessione" id="sessione">
-  <div class="scena" aria-hidden="true"><canvas id="pista"></canvas></div>
+  <div class="scena" aria-hidden="true">
+    <div class="schermo">
+      <img class="su" src="assets/postazione.jpg" alt="" loading="lazy">
+      <img src="assets/box.jpg" alt="" loading="lazy">
+      <video src="assets/gara.mp4" poster="assets/gara.jpg" muted loop playsinline preload="none"></video>
+      <img src="assets/notte.jpg" alt="" loading="lazy">
+    </div>
+  </div>
   <div class="colonna">
     <h2>Una sessione, dall'inizio alla fine</h2>
     <ol class="momenti">
@@ -133,7 +140,7 @@
 
 <footer>
   <p>SimBoost è un progetto indipendente. I nomi dei giochi appartengono ai rispettivi proprietari, che non sono affiliati e non lo approvano.</p>
-  <p>Foto da Pexels: <a href="https://www.pexels.com/photo/14267583/">drift di notte</a>, <a href="https://www.pexels.com/photo/31032652/">pista</a>, <a href="https://www.pexels.com/photo/6498955/">volante</a>. Le persone e i marchi ritratti non sono legati a SimBoost.</p>
+  <p>Foto e video da Pexels: <a href="https://www.pexels.com/photo/14267583/">drift di notte</a>, <a href="https://www.pexels.com/photo/31032652/">pista</a>, <a href="https://www.pexels.com/photo/6498955/">volante</a>, <a href="https://www.pexels.com/photo/28993071/">postazione</a>, <a href="https://www.pexels.com/photo/33169330/">box</a>, <a href="https://www.pexels.com/video/13779178/">circuito di notte</a> (Alex Kad). Video: <a href="https://www.pexels.com/video/13866414/">gara GT</a> (Jaxon Matthew Willis), rallentato. Le persone e i marchi ritratti non sono legati a SimBoost.</p>
   <p><a href="privacy.html">Privacy</a> <a href="https://github.com/pitti89017-alt/simboost">Codice su GitHub</a> <a href="https://github.com/pitti89017-alt/simboost/issues">Segnala un problema</a></p>
 </footer>
 <div class="cronometro" aria-hidden="true">
@@ -147,6 +154,5 @@
 <script src="vendor/SplitText.min.js"></script>
 <script src="app.js"></script>
 <script src="effetti.js"></script>
-<script type="module" src="pista.js"></script>
 </body>
 </html>
